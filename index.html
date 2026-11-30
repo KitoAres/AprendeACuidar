@@ -1,0 +1,2546 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cuidar sin olvidarte de ti — Guía de autocuidado para cuidadores de personas con Alzheimer · Clínica Haka</title>
+  <meta name="description" content="Guía digital, sencilla y práctica para personas que cuidan a un familiar con Alzheimer: autocuidado, cuidado cotidiano, situaciones difíciles y el rol del psicólogo." />
+  <script src="config.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Motor Live2D Cubism & PixiJS (Valeria) -->
+  <script src="https://cdn.jsdelivr.net/npm/pixi.js@6.5.10/dist/browser/pixi.min.js"></script>
+  <script src="https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/dylanNew/live2d/webgl/Live2D/lib/live2d.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pixi-live2d-display@0.4.0/dist/index.min.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', 'system-ui', 'sans-serif'],
+            display: ['Fraunces', 'Georgia', 'serif'],
+          },
+          colors: {
+            clin: {
+              bg: '#F7F4EE',       // crema cálido
+              surface: '#FFFFFF',
+              soft: '#EEF5F1',     // salvia muy claro
+              border: '#E2DDD3',
+              ink: '#1F2D30',      // texto principal
+              muted: '#5A6A6E',
+              teal: '#0E7C7B',     // color clínico principal
+              tealdark: '#0A5F5E',
+              tealsoft: '#D7ECE9',
+              sage: '#8FB9A8',
+              coral: '#D9674C',    // alertas
+              coralsoft: '#FBE7E0',
+              amber: '#C98A1B',
+              ambersoft: '#FBF0D9',
+              lav: '#6A58C9',      // rol del psicólogo
+              lavsoft: '#ECE8FA',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F7F4EE;
+      color: #1F2D30;
+      font-family: 'Nunito', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display { font-family: 'Fraunces', Georgia, serif; letter-spacing: -0.01em; }
+
+    #scroll-progress {
+      position: fixed; top: 0; left: 0; height: 4px; width: 0%;
+      background: linear-gradient(90deg, #8FB9A8, #0E7C7B);
+      z-index: 100; transition: width 0.1s ease-out;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .nav-blur {
+      background: rgba(247, 244, 238, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid #E2DDD3;
+    }
+
+    .hero-bg {
+      position: relative;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(143, 185, 168, 0.35), transparent 45%),
+        radial-gradient(circle at 10% 90%, rgba(14, 124, 123, 0.12), transparent 45%),
+        linear-gradient(180deg, #F7F4EE 0%, #EEF5F1 100%);
+    }
+
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(22px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .hero-anim-1 { animation: fadeSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both; }
+    .hero-anim-2 { animation: fadeSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both; }
+    .hero-anim-3 { animation: fadeSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both; }
+    .hero-anim-4 { animation: fadeSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both; }
+    .hero-anim-card { animation: fadeSlideUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both; }
+
+    @keyframes floatCard { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    .float-slow { animation: floatCard 6s ease-in-out infinite; }
+
+    /* Tarjetas suaves */
+    .card {
+      position: relative;
+      background: #FFFFFF;
+      border: 1px solid #E2DDD3;
+      border-radius: 1.25rem;
+      box-shadow: 0 1px 2px rgba(31, 45, 48, 0.04), 0 8px 24px -16px rgba(31, 45, 48, 0.18);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-3px);
+      border-color: #8FB9A8;
+      box-shadow: 0 18px 36px -20px rgba(14, 124, 123, 0.35);
+    }
+    .spotlight-card { overflow: hidden; }
+    .spotlight-card::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(380px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(143, 185, 168, 0.16), transparent 45%);
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+    .spotlight-card:hover::before { opacity: 1; }
+
+    .chip {
+      display: inline-flex; align-items: center; gap: .4rem;
+      font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      padding: .35rem .8rem; border-radius: 999px;
+    }
+
+    .icon-bubble {
+      width: 2.75rem; height: 2.75rem; border-radius: 1rem;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    @keyframes marqueeScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    .marquee-track { display: flex; width: max-content; animation: marqueeScroll 40s linear infinite; }
+    .marquee-track:hover { animation-play-state: paused; }
+
+    .btn-primary {
+      position: relative; overflow: hidden;
+      background: #0E7C7B; color: #FFFFFF; font-weight: 700;
+      box-shadow: 0 10px 22px -10px rgba(14, 124, 123, 0.7);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .btn-primary:hover { background: #0A5F5E; transform: translateY(-1px); box-shadow: 0 14px 28px -10px rgba(14, 124, 123, 0.8); }
+    .btn-primary:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+    .btn-soft {
+      background: #FFFFFF; color: #1F2D30; font-weight: 700; border: 1px solid #E2DDD3;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .btn-soft:hover { border-color: #0E7C7B; background: #EEF5F1; }
+
+    .input-field {
+      width: 100%; background-color: #FFFFFF; border: 1px solid #D6D0C4; border-radius: 0.8rem;
+      padding: 0.72rem 0.95rem; color: #1F2D30; font-size: 0.95rem; transition: all 0.2s ease;
+    }
+    .input-field:focus { outline: none; border-color: #0E7C7B; box-shadow: 0 0 0 3px rgba(14, 124, 123, 0.15); }
+    .input-error { border-color: #D9674C !important; box-shadow: 0 0 0 3px rgba(217, 103, 76, 0.15) !important; }
+
+    /* Pestañas */
+    .tab-btn {
+      padding: .6rem 1rem; border-radius: .9rem; font-size: .85rem; font-weight: 700;
+      color: #5A6A6E; border: 1px solid transparent; transition: all .2s ease;
+      display: inline-flex; align-items: center; gap: .45rem;
+    }
+    .tab-btn:hover { color: #1F2D30; background: #FFFFFF; }
+    .tab-btn.tab-active { background: #0E7C7B; color: #FFFFFF; box-shadow: 0 8px 18px -10px rgba(14,124,123,.8); }
+
+    /* Ondas de voz Valeria */
+    @keyframes waveBar { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+    .voice-wave span { display: inline-block; width: 2.5px; height: 4px; background-color: #0E7C7B; border-radius: 99px; }
+    .voice-wave.speaking span:nth-child(1) { animation: waveBar 0.5s ease-in-out infinite; }
+    .voice-wave.speaking span:nth-child(2) { animation: waveBar 0.5s ease-in-out 0.16s infinite; }
+    .voice-wave.speaking span:nth-child(3) { animation: waveBar 0.5s ease-in-out 0.32s infinite; }
+
+    .faq-content { max-height: 0; overflow: hidden; transition: max-height 0.32s ease-out; }
+    .faq-item.open .faq-content { max-height: 320px; }
+    .faq-item.open .faq-chevron { transform: rotate(180deg); }
+
+    .acc-content { max-height: 0; overflow: hidden; transition: max-height 0.35s ease-out; }
+    .acc-item.open .acc-content { max-height: 900px; }
+    .acc-item.open .acc-chevron { transform: rotate(180deg); }
+
+    /* Respiración guiada */
+    .breath-wrap { width: 220px; height: 220px; position: relative; display: flex; align-items: center; justify-content: center; }
+    .breath-ring { position: absolute; inset: 0; border-radius: 999px; border: 2px dashed rgba(14,124,123,.25); }
+    #breath-circle {
+      width: 150px; height: 150px; border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, #BFE0D6, #0E7C7B);
+      box-shadow: 0 20px 40px -18px rgba(14,124,123,.8);
+      transform: scale(0.85); transition-property: transform; transition-timing-function: ease-in-out;
+      display: flex; align-items: center; justify-content: center; color: #fff; text-align: center;
+    }
+
+    .zarit-opt input { display: none; }
+    .zarit-opt span {
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      padding: .5rem .35rem; border-radius: .7rem; border: 1px solid #E2DDD3; background: #fff;
+      font-size: .72rem; font-weight: 700; color: #5A6A6E; cursor: pointer; transition: all .15s ease; min-height: 2.6rem;
+    }
+    .zarit-opt input:checked + span { background: #0E7C7B; color: #fff; border-color: #0E7C7B; }
+    .zarit-opt span:hover { border-color: #0E7C7B; }
+
+    .toggle-chip input { display: none; }
+    .toggle-chip span {
+      display: inline-flex; align-items: center; gap: .4rem; padding: .5rem .9rem; border-radius: 999px;
+      border: 1px solid #E2DDD3; background: #fff; font-size: .85rem; font-weight: 600; cursor: pointer; transition: all .15s ease;
+    }
+    .toggle-chip input:checked + span { background: #D7ECE9; border-color: #0E7C7B; color: #0A5F5E; }
+
+    section[id] { scroll-margin-top: 76px; }
+    .print-only { display: none; }
+    @media print {
+      @page { margin: 14mm; }
+      body { background: #fff !important; }
+      header, #scroll-progress, #valeria-widget, #view-dashboard, #autovaloracion, footer .no-print, .no-print, canvas { display: none !important; }
+      .print-only { display: block !important; }
+      [data-panel] { display: block !important; }
+      .acc-content, .faq-content { max-height: none !important; }
+      .card { box-shadow: none !important; break-inside: avoid; }
+      section { break-inside: auto; }
+      .hero-anim-1, .hero-anim-2, .hero-anim-3, .hero-anim-4, .hero-anim-card, .float-slow { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-teal-200 selection:text-clin-ink">
+
+  <div id="scroll-progress"></div>
+
+  <!-- Librería de íconos SVG -->
+  <svg class="hidden" aria-hidden="true">
+    <symbol id="icon-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+      <path d="M12 9v6M9 12h6" />
+    </symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+    </symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5" /></symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12" /></symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><path d="M12 9v4M12 17h.01" />
+    </symbol>
+    <symbol id="icon-wind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2" />
+    </symbol>
+    <symbol id="icon-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+    </symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3l7 3v6c0 5-3.5 8.2-7 9-3.5-.8-7-4-7-9V6l7-3z" /><path d="M9.5 12l2 2 3.5-3.5" />
+    </symbol>
+    <symbol id="icon-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M9 22V12h6v10" />
+    </symbol>
+    <symbol id="icon-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+    </symbol>
+    <symbol id="icon-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="8" y="2" width="8" height="4" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M9 13l2 2 4-4" />
+    </symbol>
+    <symbol id="icon-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 9V2h12v7" /><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><rect x="6" y="14" width="12" height="8" />
+    </symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></symbol>
+    <symbol id="icon-smile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10" /><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01" />
+    </symbol>
+    <symbol id="icon-usercheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="8.5" cy="7" r="4" /><path d="M17 11l2 2 4-4" />
+    </symbol>
+    <symbol id="icon-utensils" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7" />
+    </symbol>
+    <symbol id="icon-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" /></symbol>
+    <symbol id="icon-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="4" r="2" /><path d="M5 9h14M12 9v6M9 22l3-7 3 7" />
+    </symbol>
+    <symbol id="icon-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z" /><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+    </symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" />
+    </symbol>
+    <symbol id="icon-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 1l4 4-4 4" /><path d="M3 11V9a4 4 0 0 1 4-4h14" /><path d="M7 23l-4-4 4-4" /><path d="M21 13v2a4 4 0 0 1-4 4H3" />
+    </symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />
+    </symbol>
+    <symbol id="icon-rain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 13v8M8 13v8M12 15v8M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25" />
+    </symbol>
+    <symbol id="icon-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" /></symbol>
+    <symbol id="icon-nav" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-9-9 19-2-8-8-2z" /></symbol>
+    <symbol id="icon-ban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10" /><path d="M4.93 4.93l14.14 14.14" />
+    </symbol>
+    <symbol id="icon-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z" /></symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" /></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16" /></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.35-4.35" /></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </symbol>
+    <symbol id="icon-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" /></symbol>
+    <symbol id="icon-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" /></symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" /></symbol>
+  </svg>
+
+  <!-- NAVEGACIÓN -->
+  <header class="nav-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#inicio" onclick="showPortalView()" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-2xl bg-clin-teal text-white flex items-center justify-center shadow-md group-hover:scale-105 transition">
+          <svg class="w-5 h-5"><use href="#icon-logo" /></svg>
+        </div>
+        <div class="leading-tight">
+          <span id="brand-name" class="font-display font-bold text-clin-ink text-base sm:text-lg block whitespace-nowrap">Clínica Haka</span>
+          <span class="text-[11px] text-clin-muted font-semibold hidden sm:block">Unidad de Memoria y Apoyo al Cuidador</span>
+        </div>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-clin-muted">
+        <a href="#autocuidado" onclick="showPortalView()" class="hover:text-clin-teal transition">Autocuidado</a>
+        <a href="#cuidado-diario" onclick="showPortalView()" class="hover:text-clin-teal transition">Cuidado diario</a>
+        <a href="#situaciones" onclick="showPortalView()" class="hover:text-clin-teal transition">Situaciones difíciles</a>
+        <a href="#roles" onclick="showPortalView()" class="hover:text-clin-teal transition">Roles</a>
+        <a href="#faq" onclick="showPortalView()" class="hover:text-clin-teal transition">Dudas</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <button id="btn-nav-psico" onclick="togglePsicoView()" class="px-3 py-2 rounded-xl text-xs btn-soft whitespace-nowrap">Psicología</button>
+        <a href="#autovaloracion" onclick="showPortalView()" class="btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm inline-flex items-center gap-1.5">
+          <span class="whitespace-nowrap">Autovaloración</span>
+          <svg class="w-3.5 h-3.5 hidden sm:block"><use href="#icon-arrow" /></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- GUÍA PÚBLICA -->
+  <div id="portal-landing" class="flex-1">
+
+    <!-- ═════════ APARTADO 1 · PORTADA E INTRODUCCIÓN ═════════ -->
+    <section id="inicio" class="hero-bg border-b border-clin-border overflow-hidden">
+      <canvas id="hero-particles" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid lg:grid-cols-12 gap-10 items-center relative z-10">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="hero-anim-1 chip bg-white text-clin-teal border border-clin-tealsoft shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-clin-teal animate-pulse"></span>
+            Guía digital · Enfermedad de Alzheimer
+          </div>
+          <h1 class="hero-anim-2 text-4xl sm:text-5xl lg:text-[58px] font-bold text-clin-ink leading-[1.05]">
+            Cuidar sin <span class="text-clin-teal italic">olvidarte de ti</span>.
+          </h1>
+          <p class="hero-anim-3 text-clin-muted text-base sm:text-lg leading-relaxed max-w-2xl">
+            Una guía sencilla, visual y práctica para <strong class="text-clin-ink">familiares y personas que cuidan a alguien con Alzheimer</strong>. Aquí encontrarás ideas para cuidarte, pautas para el día a día y herramientas para los momentos difíciles.
+          </p>
+          <div class="hero-anim-3 card p-5 max-w-2xl border-l-4 !border-l-clin-sage">
+            <p class="text-sm sm:text-base text-clin-ink leading-relaxed">
+              <strong>Cuidar cambia la vida cotidiana:</strong> tus horarios, tu descanso, tus relaciones y hasta tu forma de sentir. Es normal sentir amor, cansancio, culpa y tristeza al mismo tiempo. <span class="text-clin-teal font-bold">Cuidarte no es egoísmo: es la base para poder seguir cuidando.</span>
+            </p>
+          </div>
+          <div class="hero-anim-4 flex flex-wrap items-center gap-3 pt-1">
+            <a href="#autocuidado" class="btn-primary px-6 py-3.5 rounded-xl text-sm sm:text-base inline-flex items-center gap-2">
+              <span>Empezar la guía</span>
+              <svg class="w-4 h-4"><use href="#icon-arrow" /></svg>
+            </a>
+            <a href="#autovaloracion" class="btn-soft px-6 py-3.5 rounded-xl text-sm sm:text-base">
+              ¿Cómo estoy yo? · Autovaloración
+            </a>
+            <button type="button" onclick="window.print()" class="no-print px-4 py-3.5 rounded-xl text-sm font-bold text-clin-muted hover:text-clin-teal inline-flex items-center gap-2">
+              <svg class="w-4 h-4"><use href="#icon-printer" /></svg> Descargar en PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Índice visual de la guía -->
+        <div class="lg:col-span-5 hero-anim-card">
+          <div class="card float-slow spotlight-card p-6 sm:p-7 space-y-4">
+            <div class="flex items-center justify-between border-b border-clin-border pb-3">
+              <div>
+                <span class="text-[11px] font-bold text-clin-teal uppercase tracking-wider">¿Para quién es esta guía?</span>
+                <h2 class="text-lg font-bold text-clin-ink mt-0.5">Para ti, que cuidas cada día</h2>
+              </div>
+              <div class="icon-bubble bg-clin-coralsoft text-clin-coral"><svg class="w-5 h-5"><use href="#icon-heart" /></svg></div>
+            </div>
+            <ol class="space-y-2.5 text-sm">
+              <li><a href="#inicio" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-clin-soft transition"><span class="w-7 h-7 rounded-lg bg-clin-tealsoft text-clin-tealdark font-extrabold text-xs flex items-center justify-center">1</span><span class="font-semibold">Portada e introducción</span></a></li>
+              <li><a href="#autocuidado" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-clin-soft transition"><span class="w-7 h-7 rounded-lg bg-clin-tealsoft text-clin-tealdark font-extrabold text-xs flex items-center justify-center">2</span><span class="font-semibold">Autocuidado del cuidador</span></a></li>
+              <li><a href="#cuidado-diario" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-clin-soft transition"><span class="w-7 h-7 rounded-lg bg-clin-tealsoft text-clin-tealdark font-extrabold text-xs flex items-center justify-center">3</span><span class="font-semibold">Cuidado cotidiano en el Alzheimer</span></a></li>
+              <li><a href="#situaciones" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-clin-soft transition"><span class="w-7 h-7 rounded-lg bg-clin-tealsoft text-clin-tealdark font-extrabold text-xs flex items-center justify-center">4</span><span class="font-semibold">Afrontar situaciones difíciles</span></a></li>
+              <li><a href="#roles" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-clin-soft transition"><span class="w-7 h-7 rounded-lg bg-clin-lavsoft text-clin-lav font-extrabold text-xs flex items-center justify-center">5</span><span class="font-semibold">Rol del cuidador y del psicólogo</span></a></li>
+            </ol>
+            <p class="text-xs text-clin-muted pt-2 border-t border-clin-border">
+              Lectura de 10–15 minutos. Puedes leerla por partes y volver cuando lo necesites.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cinta de mensajes -->
+    <div class="bg-clin-teal py-3 overflow-hidden no-print">
+      <div class="marquee-track gap-10 text-sm font-semibold text-white/90">
+        <span class="inline-flex items-center gap-2">💚 Pedir ayuda no es rendirse</span>
+        <span class="inline-flex items-center gap-2">🌿 Descansar también es cuidar</span>
+        <span class="inline-flex items-center gap-2">🫶 La enfermedad cambia la conducta, no el cariño</span>
+        <span class="inline-flex items-center gap-2">☕ 15 minutos para ti cuentan</span>
+        <span class="inline-flex items-center gap-2">🗣️ Habla despacio, con calma y una idea a la vez</span>
+        <span class="inline-flex items-center gap-2">🤝 Cuidar es tarea de muchos</span>
+        <span class="inline-flex items-center gap-2">💚 Pedir ayuda no es rendirse</span>
+        <span class="inline-flex items-center gap-2">🌿 Descansar también es cuidar</span>
+        <span class="inline-flex items-center gap-2">🫶 La enfermedad cambia la conducta, no el cariño</span>
+        <span class="inline-flex items-center gap-2">☕ 15 minutos para ti cuentan</span>
+        <span class="inline-flex items-center gap-2">🗣️ Habla despacio, con calma y una idea a la vez</span>
+        <span class="inline-flex items-center gap-2">🤝 Cuidar es tarea de muchos</span>
+      </div>
+    </div>
+
+    <!-- Sobre el Alzheimer en breve -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-14">
+      <div class="grid md:grid-cols-3 gap-5">
+        <div class="card card-hover p-6 space-y-2">
+          <div class="icon-bubble bg-clin-tealsoft text-clin-teal"><svg class="w-5 h-5"><use href="#icon-eye" /></svg></div>
+          <h3 class="font-bold text-lg">¿Qué es el Alzheimer?</h3>
+          <p class="text-sm text-clin-muted leading-relaxed">Es la causa más frecuente de demencia. Afecta poco a poco la memoria, la orientación, el lenguaje y la capacidad para hacer tareas de la vida diaria.</p>
+        </div>
+        <div class="card card-hover p-6 space-y-2">
+          <div class="icon-bubble bg-clin-ambersoft text-clin-amber"><svg class="w-5 h-5"><use href="#icon-clock" /></svg></div>
+          <h3 class="font-bold text-lg">¿Cómo cambia el cuidado?</h3>
+          <p class="text-sm text-clin-muted leading-relaxed">Al inicio basta con supervisar y recordar. Con el tiempo se necesita ayuda para vestirse, asearse y comer, y aparecen cambios de conducta. El cuidado se vuelve más intenso.</p>
+        </div>
+        <div class="card card-hover p-6 space-y-2">
+          <div class="icon-bubble bg-clin-coralsoft text-clin-coral"><svg class="w-5 h-5"><use href="#icon-heart" /></svg></div>
+          <h3 class="font-bold text-lg">¿Por qué cuidarte a ti?</h3>
+          <p class="text-sm text-clin-muted leading-relaxed">Cuidar durante años sin pausas desgasta el cuerpo y las emociones. Si tú estás bien, la persona que cuidas también estará mejor atendida.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ APARTADO 2 · AUTOCUIDADO DEL CUIDADOR ═════════ -->
+    <section id="autocuidado" class="border-t border-clin-border bg-white/60 py-16 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <span class="chip bg-clin-tealsoft text-clin-tealdark">Apartado 2</span>
+            <h2 class="text-3xl sm:text-4xl font-bold">Estrategias de autocuidado del cuidador</h2>
+            <p class="text-clin-muted">Primero tú. Aprende a reconocer cuándo estás al límite, a bajar la tensión y a repartir la carga.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 bg-clin-bg p-1.5 rounded-2xl border border-clin-border w-fit no-print" role="tablist">
+            <button type="button" class="tab-btn tab-active" data-tab-group="auto" data-tab="senales" onclick="switchTab('auto','senales')"><svg class="w-4 h-4"><use href="#icon-alert" /></svg> Señales de alarma</button>
+            <button type="button" class="tab-btn" data-tab-group="auto" data-tab="emocional" onclick="switchTab('auto','emocional')"><svg class="w-4 h-4"><use href="#icon-wind" /></svg> Regulación emocional</button>
+            <button type="button" class="tab-btn" data-tab-group="auto" data-tab="limites" onclick="switchTab('auto','limites')"><svg class="w-4 h-4"><use href="#icon-users" /></svg> Límites y red de apoyo</button>
+          </div>
+        </div>
+
+        <!-- 2.1 Señales de alarma y autovaloración -->
+        <div data-panel-group="auto" data-panel="senales" class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 space-y-4">
+            <h3 class="text-xl font-bold flex items-center gap-2"><span class="text-clin-coral">●</span> Señales de alarma: ¿te pasa esto?</h3>
+            <p class="text-sm text-clin-muted">Marca las que hayas sentido en las <strong>últimas dos semanas</strong>. Es solo para ti.</p>
+            <div class="grid sm:grid-cols-2 gap-3" id="signals-grid">
+              <label class="card p-4 flex items-start gap-3 cursor-pointer hover:border-clin-coral transition"><input type="checkbox" class="signal-check mt-1 w-4 h-4 accent-[#D9674C]" /><span class="text-sm"><strong>Cansancio que no se va</strong> aunque duermas o descanses.</span></label>
+              <label class="card p-4 flex items-start gap-3 cursor-pointer hover:border-clin-coral transition"><input type="checkbox" class="signal-check mt-1 w-4 h-4 accent-[#D9674C]" /><span class="text-sm"><strong>Problemas de sueño:</strong> te cuesta dormir o te despiertas muchas veces.</span></label>
+              <label class="card p-4 flex items-start gap-3 cursor-pointer hover:border-clin-coral transition"><input type="checkbox" class="signal-check mt-1 w-4 h-4 accent-[#D9674C]" /><span class="text-sm"><strong>Irritabilidad:</strong> te enfadas o gritas con más facilidad.</span></label>
+              <label class="card p-4 flex items-start gap-3 cursor-pointer hover:border-clin-coral transition"><input type="checkbox" class="signal-check mt-1 w-4 h-4 accent-[#D9674C]" /><span class="text-sm"><strong>Tristeza o ganas de llorar</strong> frecuentes, sensación de vacío.</span></label>
+              <label class="card p-4 flex items-start gap-3 cursor-pointer hover:border-clin-coral transition"><input type="checkbox" class="signal-check mt-1 w-4 h-4 accent-[#D9674C]" /><span class="text-sm"><strong>Aislamiento:</strong> dejaste de ver a amigos o de hacer lo que te gustaba.</span></label>
+              <label class="card p-4 flex items-start gap-3 cursor-pointer hover:border-clin-coral transition"><input type="checkbox" class="signal-check mt-1 w-4 h-4 accent-[#D9674C]" /><span class="text-sm"><strong>Descuidas tu salud:</strong> saltas comidas, citas médicas o tu medicación.</span></label>
+              <label class="card p-4 flex items-start gap-3 cursor-pointer hover:border-clin-coral transition"><input type="checkbox" class="signal-check mt-1 w-4 h-4 accent-[#D9674C]" /><span class="text-sm"><strong>Culpa constante:</strong> sientes que nunca haces lo suficiente.</span></label>
+              <label class="card p-4 flex items-start gap-3 cursor-pointer hover:border-clin-coral transition"><input type="checkbox" class="signal-check mt-1 w-4 h-4 accent-[#D9674C]" /><span class="text-sm"><strong>Sobrecarga:</strong> sientes que ya no puedes más o que perdiste el control de tu vida.</span></label>
+            </div>
+          </div>
+          <div class="lg:col-span-5 space-y-4">
+            <div class="card p-6 space-y-4">
+              <h3 class="text-lg font-bold">Tu semáforo de hoy</h3>
+              <div class="flex items-center gap-3">
+                <div id="sem-green" class="w-10 h-10 rounded-full bg-emerald-200 ring-4 ring-transparent transition"></div>
+                <div id="sem-amber" class="w-10 h-10 rounded-full bg-amber-200 opacity-40 ring-4 ring-transparent transition"></div>
+                <div id="sem-red" class="w-10 h-10 rounded-full bg-rose-200 opacity-40 ring-4 ring-transparent transition"></div>
+                <span id="signals-count" class="ml-auto text-sm font-extrabold text-clin-muted">0 / 8</span>
+              </div>
+              <p id="signals-result" class="text-sm leading-relaxed text-clin-ink bg-clin-soft p-4 rounded-xl">Marca las señales que reconozcas en ti. Aquí verás una orientación.</p>
+            </div>
+            <div class="card p-6 space-y-3 bg-gradient-to-br from-white to-clin-soft">
+              <div class="flex items-center gap-3">
+                <div class="icon-bubble bg-clin-teal text-white"><svg class="w-5 h-5"><use href="#icon-clipboard" /></svg></div>
+                <h3 class="text-lg font-bold">Autovaloración completa</h3>
+              </div>
+              <p class="text-sm text-clin-muted leading-relaxed">Responde 7 preguntas basadas en la <strong>escala de sobrecarga del cuidador de Zarit (versión abreviada)</strong>. El equipo de psicología de la clínica revisará tus respuestas.</p>
+              <a href="#autovaloracion" class="btn-primary w-full py-3 rounded-xl text-sm inline-flex items-center justify-center gap-2 no-print">Hacer mi autovaloración <svg class="w-4 h-4"><use href="#icon-arrow" /></svg></a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2.2 Regulación emocional y tensión -->
+        <div data-panel-group="auto" data-panel="emocional" class="hidden space-y-6">
+          <div class="grid lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 card p-6 flex flex-col items-center text-center gap-4">
+              <div>
+                <span class="chip bg-clin-tealsoft text-clin-tealdark">Ejercicio de 2 minutos</span>
+                <h3 class="text-xl font-bold mt-2">Respiración 4 · 4 · 6</h3>
+                <p class="text-sm text-clin-muted mt-1">Inhala 4 segundos, sostén 4 y suelta el aire en 6. Exhalar más lento calma el cuerpo.</p>
+              </div>
+              <div class="breath-wrap">
+                <div class="breath-ring"></div>
+                <div id="breath-circle"><div><div id="breath-label" class="font-display text-xl font-bold">Listo</div><div id="breath-timer" class="text-sm font-bold opacity-90"></div></div></div>
+              </div>
+              <div class="flex items-center gap-3 no-print">
+                <button type="button" id="breath-btn" onclick="toggleBreathing()" class="btn-primary px-6 py-2.5 rounded-xl text-sm">Comenzar</button>
+                <span id="breath-cycles" class="text-xs font-bold text-clin-muted">Ciclo 0 / 6</span>
+              </div>
+            </div>
+            <div class="lg:col-span-7 grid sm:grid-cols-2 gap-4">
+              <div class="card card-hover p-5 space-y-2">
+                <div class="icon-bubble bg-clin-tealsoft text-clin-teal"><svg class="w-5 h-5"><use href="#icon-leaf" /></svg></div>
+                <h4 class="font-bold">Relajación exprés</h4>
+                <ol class="text-sm text-clin-muted space-y-1 list-decimal pl-4">
+                  <li>Siéntate con la espalda apoyada.</li>
+                  <li>Aprieta los puños 5 segundos… y suelta.</li>
+                  <li>Sube los hombros a las orejas… y déjalos caer.</li>
+                  <li>Arruga la frente… y relájala.</li>
+                  <li>Nota la diferencia entre tensión y calma.</li>
+                </ol>
+              </div>
+              <div class="card card-hover p-5 space-y-2">
+                <div class="icon-bubble bg-clin-ambersoft text-clin-amber"><svg class="w-5 h-5"><use href="#icon-calendar" /></svg></div>
+                <h4 class="font-bold">Organiza tu tiempo con realismo</h4>
+                <ul class="text-sm text-clin-muted space-y-1">
+                  <li>• Haz una lista corta: <strong>3 cosas importantes</strong> por día, no 10.</li>
+                  <li>• Agrupa tareas (compras + farmacia en una salida).</li>
+                  <li>• Reserva en la agenda un <strong>espacio fijo para ti</strong>.</li>
+                  <li>• Acepta que algunas cosas quedarán “suficientemente bien”.</li>
+                </ul>
+              </div>
+              <div class="card card-hover p-5 space-y-2">
+                <div class="icon-bubble bg-clin-coralsoft text-clin-coral"><svg class="w-5 h-5"><use href="#icon-users" /></svg></div>
+                <h4 class="font-bold">Evita el aislamiento</h4>
+                <ul class="text-sm text-clin-muted space-y-1">
+                  <li>• Llama o escribe a una persona querida cada semana.</li>
+                  <li>• Busca un grupo de apoyo para familiares de Alzheimer.</li>
+                  <li>• Acepta invitaciones, aunque sea por un rato corto.</li>
+                </ul>
+              </div>
+              <div class="card card-hover p-5 space-y-2">
+                <div class="icon-bubble bg-clin-lavsoft text-clin-lav"><svg class="w-5 h-5"><use href="#icon-chat" /></svg></div>
+                <h4 class="font-bold">Cuando sube la tensión</h4>
+                <ul class="text-sm text-clin-muted space-y-1">
+                  <li>• <strong>Para:</strong> si la persona está segura, sal un momento de la habitación.</li>
+                  <li>• <strong>Respira</strong> 3 veces lento.</li>
+                  <li>• <strong>Recuerda:</strong> “es la enfermedad, no lo hace a propósito”.</li>
+                  <li>• <strong>Vuelve</strong> con voz suave.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="card p-6 space-y-4">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h3 class="text-xl font-bold">Mis actividades agradables de esta semana</h3>
+                <p class="text-sm text-clin-muted">Elige al menos <strong>2</strong>. Lo agradable no es un premio: es parte del tratamiento para tu cansancio.</p>
+              </div>
+              <span id="pleasant-summary" class="text-sm font-bold text-clin-teal">0 elegidas</span>
+            </div>
+            <div class="flex flex-wrap gap-2" id="pleasant-list"></div>
+          </div>
+        </div>
+
+        <!-- 2.3 Límites y red de apoyo -->
+        <div data-panel-group="auto" data-panel="limites" class="hidden space-y-6">
+          <div class="grid lg:grid-cols-3 gap-5">
+            <div class="card p-6 space-y-3">
+              <div class="icon-bubble bg-clin-coralsoft text-clin-coral"><svg class="w-5 h-5"><use href="#icon-ban" /></svg></div>
+              <h3 class="text-lg font-bold">Decir “no” con asertividad</h3>
+              <p class="text-sm text-clin-muted">Usa la fórmula <strong>Entiendo + No puedo + Propongo</strong>:</p>
+              <div class="bg-clin-soft rounded-xl p-4 text-sm space-y-2 italic">
+                <p>“Entiendo que quieres que vaya a la reunión familiar del sábado. <strong class="not-italic">No puedo</strong> dejar sola a mamá todo el día. <strong class="not-italic">Te propongo</strong> que te quedes con ella dos horas y así voy un rato.”</p>
+              </div>
+              <p class="text-xs text-clin-muted">Decir no a algunas cosas es decir sí a tu salud.</p>
+            </div>
+            <div class="card p-6 space-y-3">
+              <div class="icon-bubble bg-clin-tealsoft text-clin-teal"><svg class="w-5 h-5"><use href="#icon-usercheck" /></svg></div>
+              <h3 class="text-lg font-bold">Fomenta su autonomía</h3>
+              <p class="text-sm text-clin-muted">“<strong>Hacer con</strong> la persona, no <strong>hacer por</strong> ella”. Lo que aún puede hacer, que lo haga, aunque tarde más.</p>
+              <ul class="text-sm text-clin-muted space-y-1">
+                <li>• Deja la ropa en orden para que se vista sola.</li>
+                <li>• Pídele que doble servilletas o riegue plantas.</li>
+                <li>• Da instrucciones de un solo paso.</li>
+                <li>• Felicita el esfuerzo, no solo el resultado.</li>
+              </ul>
+            </div>
+            <div class="card p-6 space-y-3">
+              <div class="icon-bubble bg-clin-ambersoft text-clin-amber"><svg class="w-5 h-5"><use href="#icon-chat" /></svg></div>
+              <h3 class="text-lg font-bold">Pide ayuda concreta</h3>
+              <p class="text-sm text-clin-muted">“Ayúdame cuando puedas” casi nunca funciona. Pide algo <strong>concreto, con día y hora</strong>:</p>
+              <div class="bg-clin-soft rounded-xl p-4 text-sm italic">“¿Puedes acompañar a papá los martes de 4 a 6 para que yo vaya a mi cita?”</div>
+              <p class="text-xs text-clin-muted">Haz una reunión familiar para repartir tareas por escrito.</p>
+            </div>
+          </div>
+
+          <!-- Reparto de tareas interactivo -->
+          <div class="card p-6 space-y-5">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h3 class="text-xl font-bold">Ficha rápida: ¿quién hace qué?</h3>
+                <p class="text-sm text-clin-muted">Asigna cada tarea. Se guarda en este navegador para que la compartas con tu familia.</p>
+              </div>
+              <div class="text-right">
+                <div class="text-xs font-bold text-clin-muted uppercase">Tareas que hago yo</div>
+                <div id="tasks-me-pct" class="text-2xl font-extrabold text-clin-coral">0%</div>
+              </div>
+            </div>
+            <div class="w-full h-3 bg-clin-bg rounded-full overflow-hidden flex">
+              <div id="tasks-bar-me" class="h-full bg-clin-coral transition-all" style="width:0%"></div>
+              <div id="tasks-bar-others" class="h-full bg-clin-teal transition-all" style="width:0%"></div>
+            </div>
+            <div class="flex flex-wrap gap-4 text-xs font-bold text-clin-muted">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-clin-coral"></span> Yo</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-clin-teal"></span> Otras personas / servicios</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-clin-bg border border-clin-border"></span> Sin asignar</span>
+            </div>
+            <div id="tasks-grid" class="grid md:grid-cols-2 gap-3"></div>
+            <p id="tasks-advice" class="text-sm bg-clin-soft p-4 rounded-xl"></p>
+          </div>
+
+          <!-- Red de apoyo -->
+          <div class="card p-6 space-y-5">
+            <h3 class="text-xl font-bold">Tu red de apoyo, en círculos</h3>
+            <div class="grid md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-5 flex justify-center">
+                <svg viewBox="0 0 300 300" class="w-full max-w-[300px]" role="img" aria-label="Círculos de la red de apoyo">
+                  <circle cx="150" cy="150" r="140" fill="#ECE8FA" />
+                  <circle cx="150" cy="150" r="105" fill="#FBF0D9" />
+                  <circle cx="150" cy="150" r="70" fill="#D7ECE9" />
+                  <circle cx="150" cy="150" r="34" fill="#0E7C7B" />
+                  <text x="150" y="155" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Nunito">Tú</text>
+                  <text x="150" y="105" text-anchor="middle" font-size="11" font-weight="800" fill="#0A5F5E" font-family="Nunito">Familia</text>
+                  <text x="150" y="68" text-anchor="middle" font-size="11" font-weight="800" fill="#9A6A12" font-family="Nunito">Amigos y vecinos</text>
+                  <text x="150" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="#6A58C9" font-family="Nunito">Comunidad y profesionales</text>
+                </svg>
+              </div>
+              <div class="md:col-span-7 grid sm:grid-cols-3 gap-3 text-sm">
+                <div class="rounded-2xl p-4 bg-clin-tealsoft space-y-1">
+                  <p class="font-extrabold text-clin-tealdark">Familia</p>
+                  <p class="text-clin-ink/80">Turnos fijos, cubrir fines de semana, gastos, trámites.</p>
+                </div>
+                <div class="rounded-2xl p-4 bg-clin-ambersoft space-y-1">
+                  <p class="font-extrabold text-[#9A6A12]">Amigos y vecinos</p>
+                  <p class="text-clin-ink/80">Compañía un rato, avisar si la ven sola en la calle, recados.</p>
+                </div>
+                <div class="rounded-2xl p-4 bg-clin-lavsoft space-y-1">
+                  <p class="font-extrabold text-clin-lav">Comunidad y profesionales</p>
+                  <p class="text-clin-ink/80">Centro de día, asociaciones de Alzheimer, grupos de apoyo, parroquia, médico, psicología y trabajo social.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ APARTADO 3 · CUIDADO COTIDIANO ═════════ -->
+    <section id="cuidado-diario" class="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20 space-y-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="space-y-2 max-w-2xl">
+          <span class="chip bg-clin-tealsoft text-clin-tealdark">Apartado 3</span>
+          <h2 class="text-3xl sm:text-4xl font-bold">Cuidado cotidiano en el Alzheimer</h2>
+          <p class="text-clin-muted">Pautas sencillas para el día a día que protegen a la persona y también tu espalda y tu paciencia.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 bg-white p-1.5 rounded-2xl border border-clin-border w-fit no-print" role="tablist">
+          <button type="button" class="tab-btn tab-active" data-tab-group="diario" data-tab="movilizacion" onclick="switchTab('diario','movilizacion')"><svg class="w-4 h-4"><use href="#icon-move" /></svg> Movilización</button>
+          <button type="button" class="tab-btn" data-tab-group="diario" data-tab="higiene" onclick="switchTab('diario','higiene')"><svg class="w-4 h-4"><use href="#icon-drop" /></svg> Higiene y vestido</button>
+          <button type="button" class="tab-btn" data-tab-group="diario" data-tab="alimentacion" onclick="switchTab('diario','alimentacion')"><svg class="w-4 h-4"><use href="#icon-utensils" /></svg> Alimentación</button>
+          <button type="button" class="tab-btn" data-tab-group="diario" data-tab="entorno" onclick="switchTab('diario','entorno')"><svg class="w-4 h-4"><use href="#icon-home" /></svg> Entorno seguro</button>
+        </div>
+      </div>
+
+      <!-- Movilización -->
+      <div data-panel-group="diario" data-panel="movilizacion" class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 card p-6 space-y-3 bg-gradient-to-br from-clin-tealsoft to-white">
+          <h3 class="text-xl font-bold">Movilización y posturas seguras</h3>
+          <p class="text-sm text-clin-muted">En fases avanzadas la persona camina con inseguridad o pasa mucho tiempo en cama o sillón. Moverla bien previene caídas, úlceras y tus dolores de espalda.</p>
+          <div class="rounded-xl bg-white p-4 text-sm"><strong class="text-clin-teal">Regla de oro:</strong> rodillas dobladas, espalda recta, carga pegada al cuerpo y pies separados.</div>
+        </div>
+        <div class="lg:col-span-4 card p-6 space-y-3">
+          <h4 class="font-bold text-clin-teal flex items-center gap-2"><svg class="w-4 h-4"><use href="#icon-check" /></svg> Hazlo así</h4>
+          <ul class="text-sm space-y-2">
+            <li>• Explica cada movimiento antes de hacerlo: “Ahora vamos a sentarnos”.</li>
+            <li>• Pide que colabore: que se agarre, empuje o gire si puede.</li>
+            <li>• Para levantarse de la silla: pies atrás, cuerpo hacia delante, “nariz por encima de las rodillas”.</li>
+            <li>• En cama, cambia de postura cada 2–3 horas y usa cojines entre rodillas y bajo talones.</li>
+            <li>• Usa calzado cerrado y antideslizante; bastón o andador si se lo indicaron.</li>
+          </ul>
+        </div>
+        <div class="lg:col-span-4 card p-6 space-y-3">
+          <h4 class="font-bold text-clin-coral flex items-center gap-2"><svg class="w-4 h-4"><use href="#icon-x" /></svg> Evita</h4>
+          <ul class="text-sm space-y-2">
+            <li>• Tirar de los brazos o del cuello.</li>
+            <li>• Girar tu tronco mientras cargas peso.</li>
+            <li>• Prisas: la prisa aumenta el miedo y las caídas.</li>
+            <li>• Levantar a una persona dependiente tú solo si hay alguien que pueda ayudarte.</li>
+          </ul>
+          <p class="text-xs text-clin-muted pt-2 border-t border-clin-border">Si se cae y hay dolor intenso, golpe en la cabeza o no puede moverse, no la levantes: llama a emergencias.</p>
+        </div>
+      </div>
+
+      <!-- Higiene -->
+      <div data-panel-group="diario" data-panel="higiene" class="hidden grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 card p-6 space-y-3 bg-gradient-to-br from-clin-tealsoft to-white">
+          <h3 class="text-xl font-bold">Higiene y vestido</h3>
+          <p class="text-sm text-clin-muted">El baño puede vivirse como algo confuso o amenazante: frío, desnudez, ruido del agua. La clave es la <strong>rutina, la calma y la intimidad</strong>.</p>
+          <div class="rounded-xl bg-white p-4 text-sm"><strong class="text-clin-teal">Truco:</strong> báñala a la hora del día en que suele estar más tranquila y siempre a la misma hora.</div>
+        </div>
+        <div class="lg:col-span-4 card p-6 space-y-3">
+          <h4 class="font-bold text-clin-teal flex items-center gap-2"><svg class="w-4 h-4"><use href="#icon-check" /></svg> Hazlo así</h4>
+          <ul class="text-sm space-y-2">
+            <li>• Prepara todo antes: toalla, ropa, jabón, baño templado.</li>
+            <li>• Cubre con una toalla las partes que no estás lavando.</li>
+            <li>• Da instrucciones paso a paso: “toma la esponja… ahora el brazo”.</li>
+            <li>• Usa silla de ducha, barras y alfombra antideslizante.</li>
+            <li>• Para vestir: ropa cómoda, con velcro o elástico, colocada en el orden de uso. Ofrece solo 2 opciones.</li>
+          </ul>
+        </div>
+        <div class="lg:col-span-4 card p-6 space-y-3">
+          <h4 class="font-bold text-clin-coral flex items-center gap-2"><svg class="w-4 h-4"><use href="#icon-x" /></svg> Evita</h4>
+          <ul class="text-sm space-y-2">
+            <li>• Discutir si se niega: espera 15 minutos y vuelve a intentarlo.</li>
+            <li>• Dejarla sola en el baño.</li>
+            <li>• Comprobar la temperatura del agua solo con tu mano: usa termómetro o el codo.</li>
+            <li>• Hablar de ella delante de ella como si no estuviera.</li>
+          </ul>
+          <p class="text-xs text-clin-muted pt-2 border-t border-clin-border">Revisa la piel (enrojecimientos, heridas) durante el aseo e informa al personal de salud.</p>
+        </div>
+      </div>
+
+      <!-- Alimentación -->
+      <div data-panel-group="diario" data-panel="alimentacion" class="hidden grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 card p-6 space-y-3 bg-gradient-to-br from-clin-tealsoft to-white">
+          <h3 class="text-xl font-bold">Alimentación y deglución</h3>
+          <p class="text-sm text-clin-muted">Puede olvidar si ya comió, perder el apetito o, en fases avanzadas, tener <strong>dificultad para tragar</strong> (disfagia), con riesgo de atragantamiento.</p>
+          <div class="rounded-xl bg-white p-4 text-sm"><strong class="text-clin-coral">Señales de disfagia:</strong> tos al comer o beber, voz “mojada”, comida que queda en la boca, comidas muy largas. Consúltalo con su médico.</div>
+        </div>
+        <div class="lg:col-span-4 card p-6 space-y-3">
+          <h4 class="font-bold text-clin-teal flex items-center gap-2"><svg class="w-4 h-4"><use href="#icon-check" /></svg> Hazlo así</h4>
+          <ul class="text-sm space-y-2">
+            <li>• Comidas a la misma hora, en un lugar tranquilo, sin TV.</li>
+            <li>• Persona bien sentada, erguida, con la barbilla ligeramente hacia abajo.</li>
+            <li>• Porciones pequeñas, un plato a la vez, de color que contraste con la comida.</li>
+            <li>• Ofrece agua o líquidos con frecuencia (olvida beber).</li>
+            <li>• Que se quede sentada 30 minutos después de comer.</li>
+          </ul>
+        </div>
+        <div class="lg:col-span-4 card p-6 space-y-3">
+          <h4 class="font-bold text-clin-coral flex items-center gap-2"><svg class="w-4 h-4"><use href="#icon-x" /></svg> Evita</h4>
+          <ul class="text-sm space-y-2">
+            <li>• Darle de comer acostada o con prisa.</li>
+            <li>• Alimentos de doble textura (sopa con trozos) si hay disfagia.</li>
+            <li>• Hablarle o hacerle preguntas mientras tiene comida en la boca.</li>
+            <li>• Cambiar la textura de la dieta sin indicación del profesional.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Entorno -->
+      <div data-panel-group="diario" data-panel="entorno" class="hidden grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 card p-6 space-y-3 bg-gradient-to-br from-clin-tealsoft to-white">
+          <h3 class="text-xl font-bold">Entorno seguro y prevención</h3>
+          <p class="text-sm text-clin-muted">Una casa sencilla y predecible reduce la confusión, las caídas y las salidas sin rumbo.</p>
+          <div class="rounded-xl bg-white p-4 text-sm"><strong class="text-clin-teal">Idea práctica:</strong> que lleve una pulsera o tarjeta con su nombre y tu teléfono.</div>
+        </div>
+        <div class="lg:col-span-8 grid sm:grid-cols-2 gap-4">
+          <div class="card p-5 space-y-2"><h4 class="font-bold flex items-center gap-2"><svg class="w-4 h-4 text-clin-teal"><use href="#icon-home" /></svg> Casa sin obstáculos</h4><p class="text-sm text-clin-muted">Retira alfombras sueltas y cables, deja pasillos libres y buena luz (también de noche hacia el baño).</p></div>
+          <div class="card p-5 space-y-2"><h4 class="font-bold flex items-center gap-2"><svg class="w-4 h-4 text-clin-teal"><use href="#icon-shield" /></svg> Guarda lo peligroso</h4><p class="text-sm text-clin-muted">Medicamentos, productos de limpieza, cuchillos y llaves del gas, bajo llave. Tú administras la medicación.</p></div>
+          <div class="card p-5 space-y-2"><h4 class="font-bold flex items-center gap-2"><svg class="w-4 h-4 text-clin-teal"><use href="#icon-calendar" /></svg> Orientación diaria</h4><p class="text-sm text-clin-muted">Reloj y calendario grandes, fotos con nombres, carteles con dibujos en las puertas (baño, dormitorio).</p></div>
+          <div class="card p-5 space-y-2"><h4 class="font-bold flex items-center gap-2"><svg class="w-4 h-4 text-clin-teal"><use href="#icon-clock" /></svg> Rutinas estables</h4><p class="text-sm text-clin-muted">Mismos horarios para levantarse, comer y dormir. Los cambios bruscos aumentan la confusión.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ APARTADO 4 · SITUACIONES DIFÍCILES ═════════ -->
+    <section id="situaciones" class="border-t border-b border-clin-border bg-white/60 py-16 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-10">
+        <div class="space-y-2 max-w-3xl">
+          <span class="chip bg-clin-tealsoft text-clin-tealdark">Apartado 4</span>
+          <h2 class="text-3xl sm:text-4xl font-bold">Afrontamiento de situaciones difíciles</h2>
+          <p class="text-clin-muted">Las conductas difíciles casi nunca aparecen “porque sí”. Suelen tener un desencadenante. Si entiendes qué pasa <strong>antes</strong> y <strong>después</strong>, puedes prevenirlas.</p>
+        </div>
+
+        <!-- Modelo ABC -->
+        <div class="grid md:grid-cols-3 gap-4 relative">
+          <div class="card p-6 space-y-2 border-t-4 !border-t-clin-amber">
+            <span class="chip bg-clin-ambersoft text-[#9A6A12]">A · Antes</span>
+            <h3 class="font-bold text-lg">Antecedente</h3>
+            <p class="text-sm text-clin-muted">¿Qué pasó justo antes? ¿Hora, lugar, ruido, cansancio, dolor, hambre, una orden, una visita?</p>
+            <p class="text-xs bg-clin-bg rounded-lg p-2.5"><em>Ej.: A las 7 p. m., con la TV alta, le dije “vamos a bañarte”.</em></p>
+          </div>
+          <div class="card p-6 space-y-2 border-t-4 !border-t-clin-coral">
+            <span class="chip bg-clin-coralsoft text-clin-coral">B · Conducta</span>
+            <h3 class="font-bold text-lg">¿Qué hizo exactamente?</h3>
+            <p class="text-sm text-clin-muted">Descríbelo como una cámara: qué dijo e hizo, cuánto duró.</p>
+            <p class="text-xs bg-clin-bg rounded-lg p-2.5"><em>Ej.: Gritó “¡déjame!” y me empujó. Duró 5 minutos.</em></p>
+          </div>
+          <div class="card p-6 space-y-2 border-t-4 !border-t-clin-teal">
+            <span class="chip bg-clin-tealsoft text-clin-tealdark">C · Después</span>
+            <h3 class="font-bold text-lg">Consecuencia</h3>
+            <p class="text-sm text-clin-muted">¿Qué pasó después? ¿Cómo reaccioné? ¿Se calmó o empeoró?</p>
+            <p class="text-xs bg-clin-bg rounded-lg p-2.5"><em>Ej.: Le insistí y le levanté la voz; se agitó más.</em></p>
+          </div>
+        </div>
+        <div class="card p-5 bg-clin-soft text-sm"><strong class="text-clin-teal">Cambio posible:</strong> bañarla por la mañana, apagar la TV, ofrecer en lugar de ordenar (“¿te apetece un baño calentito?”) y, si se niega, esperar y volver a intentarlo.</div>
+
+        <!-- Registro ABC interactivo -->
+        <div class="card p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-xl font-bold">Mi ficha ABC</h3>
+              <p class="text-sm text-clin-muted">Anota una situación reciente. Puedes guardarla o pedir a Valeria que te ayude a analizarla.</p>
+            </div>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div><label class="block text-xs font-bold text-clin-muted mb-1">A · ¿Qué pasó antes?</label><textarea id="abc_a" rows="2" class="input-field" placeholder="Hora, lugar, qué estaba pasando..."></textarea></div>
+            <div><label class="block text-xs font-bold text-clin-muted mb-1">B · ¿Qué hizo?</label><textarea id="abc_b" rows="2" class="input-field" placeholder="Describe la conducta..."></textarea></div>
+            <div><label class="block text-xs font-bold text-clin-muted mb-1">C · ¿Qué pasó después? ¿Cómo reaccioné?</label><textarea id="abc_c" rows="2" class="input-field" placeholder="Mi reacción y cómo terminó..."></textarea></div>
+            <div><label class="block text-xs font-bold text-clin-muted mb-1">Próxima vez probaré…</label><textarea id="abc_plan" rows="2" class="input-field" placeholder="Un cambio pequeño..."></textarea></div>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button type="button" onclick="saveAbcEntry()" class="btn-soft px-4 py-2.5 rounded-xl text-sm inline-flex items-center gap-2"><svg class="w-4 h-4"><use href="#icon-check" /></svg> Guardar en mi registro</button>
+            <button type="button" onclick="analyzeAbcWithValeria()" class="btn-primary px-4 py-2.5 rounded-xl text-sm inline-flex items-center gap-2"><svg class="w-4 h-4"><use href="#icon-spark" /></svg> Analizar con Valeria</button>
+          </div>
+          <div id="abc-history" class="space-y-2"></div>
+        </div>
+
+        <!-- 4 estrategias clave -->
+        <div class="space-y-4">
+          <h3 class="text-2xl font-bold">4 herramientas que funcionan casi siempre</h3>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="card card-hover p-5 space-y-2">
+              <div class="icon-bubble bg-clin-tealsoft text-clin-teal"><svg class="w-5 h-5"><use href="#icon-chat" /></svg></div>
+              <h4 class="font-bold">Comunicación calmada</h4>
+              <p class="text-sm text-clin-muted">Ponte a su altura, mírala a los ojos, di su nombre. Frases cortas, una idea a la vez, tono suave. Sonríe y usa el tacto.</p>
+            </div>
+            <div class="card card-hover p-5 space-y-2">
+              <div class="icon-bubble bg-clin-ambersoft text-clin-amber"><svg class="w-5 h-5"><use href="#icon-calendar" /></svg></div>
+              <h4 class="font-bold">Anticipación</h4>
+              <p class="text-sm text-clin-muted">Si sabes qué la altera (ruido, prisa, atardecer, cansancio), cambia eso antes. Avisa de lo que va a pasar.</p>
+            </div>
+            <div class="card card-hover p-5 space-y-2">
+              <div class="icon-bubble bg-clin-lavsoft text-clin-lav"><svg class="w-5 h-5"><use href="#icon-repeat" /></svg></div>
+              <h4 class="font-bold">Distracción y redirección</h4>
+              <p class="text-sm text-clin-muted">No discutas. Cambia de tema o de lugar: un paseo, música que le guste, fotos, una tarea sencilla.</p>
+            </div>
+            <div class="card card-hover p-5 space-y-2">
+              <div class="icon-bubble bg-clin-coralsoft text-clin-coral"><svg class="w-5 h-5"><use href="#icon-heart" /></svg></div>
+              <h4 class="font-bold">Validar la emoción</h4>
+              <p class="text-sm text-clin-muted">Responde a lo que siente, no a lo que dice: “Veo que estás preocupada, estoy contigo”. Corregir la realidad suele empeorarlo.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Episodios frecuentes -->
+        <div class="space-y-4">
+          <h3 class="text-2xl font-bold">Episodios frecuentes: qué hacer</h3>
+          <div class="grid lg:grid-cols-2 gap-3 items-start" id="episodes-list">
+
+            <div class="acc-item card overflow-hidden">
+              <button type="button" onclick="toggleAcc(this)" class="w-full p-5 text-left flex items-center gap-4">
+                <div class="icon-bubble bg-clin-coralsoft text-clin-coral"><svg class="w-5 h-5"><use href="#icon-zap" /></svg></div>
+                <div class="flex-1"><p class="font-bold">Agitación o enfado</p><p class="text-xs text-clin-muted">Grita, empuja, se pone nerviosa</p></div>
+                <svg class="acc-chevron w-4 h-4 text-clin-teal transition-transform"><use href="#icon-chevron" /></svg>
+              </button>
+              <div class="acc-content px-5"><div class="pb-5 grid sm:grid-cols-2 gap-3 text-sm">
+                <div class="bg-clin-soft rounded-xl p-3"><p class="font-bold text-clin-teal mb-1">Qué hacer</p><ul class="space-y-1"><li>• Mantén la calma y baja la voz.</li><li>• Reduce estímulos: apaga TV, menos gente.</li><li>• Revisa si tiene dolor, hambre, sed o ganas de ir al baño.</li><li>• Ofrece algo que la tranquilice.</li></ul></div>
+                <div class="bg-clin-coralsoft rounded-xl p-3"><p class="font-bold text-clin-coral mb-1">Qué evitar</p><ul class="space-y-1"><li>• Discutir, razonar o regañar.</li><li>• Sujetarla a la fuerza.</li><li>• Tomarlo como algo personal.</li></ul></div>
+              </div></div>
+            </div>
+
+            <div class="acc-item card overflow-hidden">
+              <button type="button" onclick="toggleAcc(this)" class="w-full p-5 text-left flex items-center gap-4">
+                <div class="icon-bubble bg-clin-lavsoft text-clin-lav"><svg class="w-5 h-5"><use href="#icon-rain" /></svg></div>
+                <div class="flex-1"><p class="font-bold">Tristeza o apatía</p><p class="text-xs text-clin-muted">No quiere hacer nada, llora, se aísla</p></div>
+                <svg class="acc-chevron w-4 h-4 text-clin-teal transition-transform"><use href="#icon-chevron" /></svg>
+              </button>
+              <div class="acc-content px-5"><div class="pb-5 grid sm:grid-cols-2 gap-3 text-sm">
+                <div class="bg-clin-soft rounded-xl p-3"><p class="font-bold text-clin-teal mb-1">Qué hacer</p><ul class="space-y-1"><li>• Propón actividades cortas y sencillas que antes le gustaban.</li><li>• Sal a la luz del día, paseos breves.</li><li>• Música de su juventud, fotos, recuerdos.</li><li>• Informa al médico si la tristeza dura semanas.</li></ul></div>
+                <div class="bg-clin-coralsoft rounded-xl p-3"><p class="font-bold text-clin-coral mb-1">Qué evitar</p><ul class="space-y-1"><li>• Obligar o insistir demasiado.</li><li>• Decir “anímate, no es para tanto”.</li><li>• Dejarla todo el día sentada frente a la TV.</li></ul></div>
+              </div></div>
+            </div>
+
+            <div class="acc-item card overflow-hidden">
+              <button type="button" onclick="toggleAcc(this)" class="w-full p-5 text-left flex items-center gap-4">
+                <div class="icon-bubble bg-clin-ambersoft text-clin-amber"><svg class="w-5 h-5"><use href="#icon-repeat" /></svg></div>
+                <div class="flex-1"><p class="font-bold">Preguntas y acciones repetitivas</p><p class="text-xs text-clin-muted">“¿Qué hora es?” veinte veces</p></div>
+                <svg class="acc-chevron w-4 h-4 text-clin-teal transition-transform"><use href="#icon-chevron" /></svg>
+              </button>
+              <div class="acc-content px-5"><div class="pb-5 grid sm:grid-cols-2 gap-3 text-sm">
+                <div class="bg-clin-soft rounded-xl p-3"><p class="font-bold text-clin-teal mb-1">Qué hacer</p><ul class="space-y-1"><li>• Responde con paciencia y brevedad, cada vez.</li><li>• Usa ayudas visibles: reloj grande, nota “Hoy viene Ana a las 5”.</li><li>• Busca la emoción detrás (a menudo es inquietud).</li><li>• Redirige a una actividad.</li></ul></div>
+                <div class="bg-clin-coralsoft rounded-xl p-3"><p class="font-bold text-clin-coral mb-1">Qué evitar</p><ul class="space-y-1"><li>• Decir “ya te lo dije”.</li><li>• Anunciar planes con mucha antelación (aumenta la ansiedad).</li></ul></div>
+              </div></div>
+            </div>
+
+            <div class="acc-item card overflow-hidden">
+              <button type="button" onclick="toggleAcc(this)" class="w-full p-5 text-left flex items-center gap-4">
+                <div class="icon-bubble bg-clin-tealsoft text-clin-teal"><svg class="w-5 h-5"><use href="#icon-ban" /></svg></div>
+                <div class="flex-1"><p class="font-bold">Rechazo a tareas</p><p class="text-xs text-clin-muted">No quiere bañarse, vestirse o tomar la medicación</p></div>
+                <svg class="acc-chevron w-4 h-4 text-clin-teal transition-transform"><use href="#icon-chevron" /></svg>
+              </button>
+              <div class="acc-content px-5"><div class="pb-5 grid sm:grid-cols-2 gap-3 text-sm">
+                <div class="bg-clin-soft rounded-xl p-3"><p class="font-bold text-clin-teal mb-1">Qué hacer</p><ul class="space-y-1"><li>• Espera 10–15 minutos y vuelve a proponerlo.</li><li>• Divide la tarea en pasos pequeños.</li><li>• Cambia de persona: a veces acepta de otro familiar.</li><li>• Ofrece 2 opciones: “¿te duchas ahora o después del café?”.</li></ul></div>
+                <div class="bg-clin-coralsoft rounded-xl p-3"><p class="font-bold text-clin-coral mb-1">Qué evitar</p><ul class="space-y-1"><li>• Forzar o amenazar.</li><li>• Esconder la medicación en la comida sin consultarlo antes con el médico.</li></ul></div>
+              </div></div>
+            </div>
+
+            <div class="acc-item card overflow-hidden">
+              <button type="button" onclick="toggleAcc(this)" class="w-full p-5 text-left flex items-center gap-4">
+                <div class="icon-bubble bg-clin-lavsoft text-clin-lav"><svg class="w-5 h-5"><use href="#icon-eye" /></svg></div>
+                <div class="flex-1"><p class="font-bold">Alteraciones perceptivas y confusión</p><p class="text-xs text-clin-muted">Ve cosas que no están, cree que le roban, no reconoce su casa</p></div>
+                <svg class="acc-chevron w-4 h-4 text-clin-teal transition-transform"><use href="#icon-chevron" /></svg>
+              </button>
+              <div class="acc-content px-5"><div class="pb-5 grid sm:grid-cols-2 gap-3 text-sm">
+                <div class="bg-clin-soft rounded-xl p-3"><p class="font-bold text-clin-teal mb-1">Qué hacer</p><ul class="space-y-1"><li>• Responde a la emoción: “Entiendo que te asuste, estoy aquí”.</li><li>• Revisa luces, sombras, espejos y ruidos que confundan.</li><li>• Ayúdale a “buscar” lo perdido y ten copias de objetos importantes.</li><li>• Comunícalo al médico, sobre todo si aparece de repente.</li></ul></div>
+                <div class="bg-clin-coralsoft rounded-xl p-3"><p class="font-bold text-clin-coral mb-1">Qué evitar</p><ul class="space-y-1"><li>• Discutir si “es real o no”.</li><li>• Reírse o seguirle la idea exagerándola.</li></ul></div>
+              </div></div>
+            </div>
+
+            <div class="acc-item card overflow-hidden">
+              <button type="button" onclick="toggleAcc(this)" class="w-full p-5 text-left flex items-center gap-4">
+                <div class="icon-bubble bg-clin-ambersoft text-clin-amber"><svg class="w-5 h-5"><use href="#icon-moon" /></svg></div>
+                <div class="flex-1"><p class="font-bold">Deambulación y atardecer inquieto</p><p class="text-xs text-clin-muted">Camina sin rumbo, quiere “irse a casa”, se altera al caer la tarde</p></div>
+                <svg class="acc-chevron w-4 h-4 text-clin-teal transition-transform"><use href="#icon-chevron" /></svg>
+              </button>
+              <div class="acc-content px-5"><div class="pb-5 grid sm:grid-cols-2 gap-3 text-sm">
+                <div class="bg-clin-soft rounded-xl p-3"><p class="font-bold text-clin-teal mb-1">Qué hacer</p><ul class="space-y-1"><li>• Paseos acompañados durante el día para gastar energía.</li><li>• Enciende luces antes de que oscurezca.</li><li>• Camina con ella y redirige: “vamos juntos, primero un té”.</li><li>• Pulsera identificativa y avisa a vecinos.</li></ul></div>
+                <div class="bg-clin-coralsoft rounded-xl p-3"><p class="font-bold text-clin-coral mb-1">Qué evitar</p><ul class="space-y-1"><li>• Encerrarla sola con llave.</li><li>• Siestas muy largas por la tarde.</li><li>• Café o té por la tarde-noche.</li></ul></div>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ APARTADO 5 · ROLES ═════════ -->
+    <section id="roles" class="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20 space-y-10">
+      <div class="space-y-2 max-w-3xl">
+        <span class="chip bg-clin-lavsoft text-clin-lav">Apartado 5</span>
+        <h2 class="text-3xl sm:text-4xl font-bold">Rol del cuidador y rol del psicólogo</h2>
+        <p class="text-clin-muted">No estás solo en esto. Tú conoces a la persona mejor que nadie; el psicólogo te acompaña a ti para que puedas sostener el cuidado.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6 relative">
+        <div class="card p-7 space-y-4 border-t-4 !border-t-clin-teal">
+          <div class="flex items-center gap-3">
+            <div class="icon-bubble bg-clin-teal text-white"><svg class="w-5 h-5"><use href="#icon-heart" /></svg></div>
+            <div><span class="text-xs font-bold text-clin-teal uppercase tracking-wider">Tú</span><h3 class="text-2xl font-bold">Rol del cuidador</h3></div>
+          </div>
+          <ul class="space-y-3 text-sm">
+            <li class="flex gap-3"><span class="text-clin-teal mt-0.5"><svg class="w-4 h-4"><use href="#icon-check" /></svg></span><span><strong>Acompañamiento diario:</strong> estar presente, dar seguridad y cariño en las rutinas.</span></li>
+            <li class="flex gap-3"><span class="text-clin-teal mt-0.5"><svg class="w-4 h-4"><use href="#icon-check" /></svg></span><span><strong>Observación:</strong> fijarse en rutinas, cambios de conducta, sueño, apetito y señales de dolor o malestar.</span></li>
+            <li class="flex gap-3"><span class="text-clin-teal mt-0.5"><svg class="w-4 h-4"><use href="#icon-check" /></svg></span><span><strong>Aplicar pautas prácticas:</strong> movilización, higiene, alimentación y manejo de situaciones difíciles.</span></li>
+            <li class="flex gap-3"><span class="text-clin-teal mt-0.5"><svg class="w-4 h-4"><use href="#icon-check" /></svg></span><span><strong>Cuidar el entorno:</strong> casa segura, rutinas estables, ayudas para orientarse.</span></li>
+            <li class="flex gap-3"><span class="text-clin-teal mt-0.5"><svg class="w-4 h-4"><use href="#icon-check" /></svg></span><span><strong>Autocuidado continuo:</strong> descanso, apoyo, límites y pedir ayuda a tiempo.</span></li>
+          </ul>
+        </div>
+
+        <div class="card p-7 space-y-4 border-t-4 !border-t-clin-lav">
+          <div class="flex items-center gap-3">
+            <div class="icon-bubble bg-clin-lav text-white"><svg class="w-5 h-5"><use href="#icon-smile" /></svg></div>
+            <div><span class="text-xs font-bold text-clin-lav uppercase tracking-wider">Equipo de la clínica</span><h3 class="text-2xl font-bold">Rol del psicólogo</h3></div>
+          </div>
+          <ul class="space-y-3 text-sm">
+            <li class="flex gap-3"><span class="text-clin-lav mt-0.5"><svg class="w-4 h-4"><use href="#icon-check" /></svg></span><span><strong>Evaluación del bienestar y la sobrecarga</strong> del cuidador (entrevista y escalas como la de Zarit).</span></li>
+            <li class="flex gap-3"><span class="text-clin-lav mt-0.5"><svg class="w-4 h-4"><use href="#icon-check" /></svg></span><span><strong>Psicoeducación:</strong> explicar la enfermedad, su evolución y qué esperar.</span></li>
+            <li class="flex gap-3"><span class="text-clin-lav mt-0.5"><svg class="w-4 h-4"><use href="#icon-check" /></svg></span><span><strong>Entrenamiento en regulación emocional:</strong> manejo del estrés, la ira y la ansiedad.</span></li>
+            <li class="flex gap-3"><span class="text-clin-lav mt-0.5"><svg class="w-4 h-4"><use href="#icon-check" /></svg></span><span><strong>Reestructuración de pensamientos y culpa:</strong> trabajar ideas como “debería poder con todo”.</span></li>
+            <li class="flex gap-3"><span class="text-clin-lav mt-0.5"><svg class="w-4 h-4"><use href="#icon-check" /></svg></span><span><strong>Asesoría en manejo conductual:</strong> análisis ABC de conductas difíciles y plan de respuesta.</span></li>
+            <li class="flex gap-3"><span class="text-clin-lav mt-0.5"><svg class="w-4 h-4"><use href="#icon-check" /></svg></span><span><strong>Derivación y trabajo interdisciplinario</strong> (medicina, neurología, psiquiatría, trabajo social) cuando el malestar o los síntomas lo requieren.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Ruta de acompañamiento -->
+      <div class="space-y-4">
+        <h3 class="text-2xl font-bold">Cómo trabajamos juntos en la clínica</h3>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="card card-hover p-5 space-y-2"><span class="text-xs font-extrabold text-clin-teal">PASO 1</span><h4 class="font-bold">Autovaloración</h4><p class="text-sm text-clin-muted">Completas el formulario de esta guía (5 minutos).</p></div>
+          <div class="card card-hover p-5 space-y-2"><span class="text-xs font-extrabold text-clin-teal">PASO 2</span><h4 class="font-bold">Revisión por psicología</h4><p class="text-sm text-clin-muted">El equipo revisa tu nivel de sobrecarga y prioriza los casos.</p></div>
+          <div class="card card-hover p-5 space-y-2"><span class="text-xs font-extrabold text-clin-lav">PASO 3</span><h4 class="font-bold">Sesiones de apoyo</h4><p class="text-sm text-clin-muted">Psicoeducación, regulación emocional y manejo conductual, individual o en grupo.</p></div>
+          <div class="card card-hover p-5 space-y-2"><span class="text-xs font-extrabold text-clin-lav">PASO 4</span><h4 class="font-bold">Seguimiento</h4><p class="text-sm text-clin-muted">Revisamos cómo vas y, si hace falta, coordinamos con otros profesionales.</p></div>
+        </div>
+      </div>
+
+      <div class="card p-6 border-l-4 !border-l-clin-coral bg-clin-coralsoft/40 space-y-3">
+        <h3 class="text-xl font-bold flex items-center gap-2"><svg class="w-5 h-5 text-clin-coral"><use href="#icon-alert" /></svg> Pide ayuda profesional cuanto antes si…</h3>
+        <div class="grid sm:grid-cols-2 gap-2 text-sm">
+          <p>• Llevas semanas durmiendo mal, agotado o llorando a menudo.</p>
+          <p>• Sientes que pierdes el control o que podrías hacer daño a la persona.</p>
+          <p>• Piensas que la vida no tiene sentido o en hacerte daño.</p>
+          <p>• Tu salud física empeora y la descuidas.</p>
+        </div>
+        <p class="text-sm font-bold">Si hay riesgo inmediato para ti o para otra persona, llama al servicio de emergencias de tu localidad o acude a urgencias.</p>
+      </div>
+    </section>
+
+    <!-- ═════════ FORMULARIO · AUTOVALORACIÓN DEL CUIDADOR ═════════ -->
+    <section id="autovaloracion" class="border-t border-clin-border bg-clin-soft/70 py-16 sm:py-20">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 space-y-6">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="chip bg-white text-clin-teal border border-clin-tealsoft">Ficha de autovaloración</span>
+            <h2 class="text-3xl font-bold">¿Cómo estás tú?</h2>
+            <p class="text-sm text-clin-muted">Tus respuestas se guardan automáticamente en este navegador mientras completas las secciones.</p>
+          </div>
+          <span id="autosave-badge" class="text-xs font-bold text-clin-teal bg-white px-3 py-1 rounded-full border border-clin-tealsoft">Borrador listo</span>
+        </div>
+
+        <div class="card p-5 space-y-4">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span id="progress-label" class="text-clin-teal">Sección 1 de 6</span>
+            <span class="text-clin-muted">Autovaloración del cuidador · Alzheimer</span>
+          </div>
+          <div class="w-full h-2.5 bg-clin-bg rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-clin-sage to-clin-teal transition-all duration-300" style="width: 16.6%;"></div>
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-[11px] font-bold text-center">
+            <button type="button" onclick="goToStep(1)" class="step-pill py-1.5 rounded-lg">1. Inicio</button>
+            <button type="button" onclick="goToStep(2)" class="step-pill py-1.5 rounded-lg">2. Sobre ti</button>
+            <button type="button" onclick="goToStep(3)" class="step-pill py-1.5 rounded-lg">3. Tu familiar</button>
+            <button type="button" onclick="goToStep(4)" class="step-pill py-1.5 rounded-lg">4. Sobrecarga</button>
+            <button type="button" onclick="goToStep(5)" class="step-pill py-1.5 rounded-lg">5. Situaciones</button>
+            <button type="button" onclick="goToStep(6)" class="step-pill py-1.5 rounded-lg">6. Envío</button>
+          </div>
+        </div>
+
+        <div id="step-validation-msg" class="hidden rounded-xl p-3.5 border border-clin-coral/40 bg-clin-coralsoft text-clin-coral text-sm font-semibold"></div>
+
+        <form id="form-valoracion" onsubmit="submitValoracion(event)" class="space-y-6" novalidate>
+          <!-- Paso 1 -->
+          <div class="form-step card p-6 sm:p-8 space-y-4" data-step="1">
+            <h3 class="text-xl font-bold">1. Antes de empezar</h3>
+            <p class="text-sm text-clin-muted leading-relaxed">
+              Esta autovaloración <strong class="text-clin-ink">no es un diagnóstico</strong>. Sirve para que tú y el equipo de psicología de la <span class="brand-inline">Clínica Haka</span> sepan cómo estás y puedan ofrecerte apoyo. Tus datos se tratan de forma confidencial y solo los ve el personal de salud de la clínica.
+            </p>
+            <label class="flex items-start gap-3 p-4 rounded-xl bg-clin-soft border border-clin-border cursor-pointer hover:border-clin-teal transition">
+              <input type="checkbox" id="acepta_terminos" required class="mt-1 w-4 h-4 accent-[#0E7C7B]" />
+              <span class="text-sm">Acepto que la clínica use mis respuestas de forma confidencial para valorar mi situación y contactarme. *</span>
+            </label>
+          </div>
+
+          <!-- Paso 2 -->
+          <div class="form-step card p-6 sm:p-8 space-y-4" data-step="2">
+            <h3 class="text-xl font-bold">2. Sobre ti, la persona que cuida</h3>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div><label class="block text-xs font-bold text-clin-muted mb-1">Nombre y apellido *</label><input type="text" id="nombre_cuidador" required class="input-field" placeholder="Ej. Mariana López" /></div>
+              <div><label class="block text-xs font-bold text-clin-muted mb-1">Edad *</label><input type="number" id="edad_cuidador" min="12" max="110" required class="input-field" placeholder="Ej. 52" /></div>
+              <div>
+                <label class="block text-xs font-bold text-clin-muted mb-1">¿Qué relación tienes con la persona? *</label>
+                <select id="parentesco" required class="input-field">
+                  <option value="">Selecciona</option>
+                  <option>Hija / Hijo</option><option>Esposa / Esposo / Pareja</option><option>Nieta / Nieto</option>
+                  <option>Hermana / Hermano</option><option>Otro familiar</option><option>Cuidador/a contratado/a</option><option>Amigo/a o vecino/a</option>
+                </select>
+              </div>
+              <div><label class="block text-xs font-bold text-clin-muted mb-1">Teléfono / WhatsApp *</label><input type="tel" id="telefono" required class="input-field" placeholder="Ej. 71234567" /></div>
+              <div><label class="block text-xs font-bold text-clin-muted mb-1">Correo electrónico</label><input type="email" id="email" class="input-field" placeholder="correo@ejemplo.com" /></div>
+              <div><label class="block text-xs font-bold text-clin-muted mb-1">Ciudad / zona *</label><input type="text" id="ciudad" required class="input-field" placeholder="Ej. La Paz - Miraflores" /></div>
+            </div>
+          </div>
+
+          <!-- Paso 3 -->
+          <div class="form-step card p-6 sm:p-8 space-y-4" data-step="3">
+            <h3 class="text-xl font-bold">3. Sobre tu familiar y el cuidado</h3>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div><label class="block text-xs font-bold text-clin-muted mb-1">Iniciales de la persona cuidada *</label><input type="text" id="iniciales_persona" required maxlength="6" class="input-field" placeholder="Ej. R. M." /></div>
+              <div><label class="block text-xs font-bold text-clin-muted mb-1">Edad de la persona *</label><input type="number" id="edad_persona" min="30" max="120" required class="input-field" placeholder="Ej. 78" /></div>
+              <div>
+                <label class="block text-xs font-bold text-clin-muted mb-1">Momento de la enfermedad *</label>
+                <select id="etapa_enfermedad" required class="input-field">
+                  <option value="">Selecciona</option>
+                  <option>Alzheimer · etapa leve (olvidos, necesita supervisión)</option>
+                  <option>Alzheimer · etapa moderada (ayuda para vestirse, asearse)</option>
+                  <option>Alzheimer · etapa avanzada (dependencia casi total)</option>
+                  <option>No lo sé / en estudio</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-clin-muted mb-1">¿Desde hace cuánto cuidas? *</label>
+                <select id="tiempo_cuidando" required class="input-field">
+                  <option value="">Selecciona</option>
+                  <option>Menos de 6 meses</option><option>6 meses a 2 años</option><option>2 a 5 años</option><option>Más de 5 años</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-clin-muted mb-1">Horas de cuidado al día *</label>
+                <select id="horas_diarias" required class="input-field">
+                  <option value="">Selecciona</option>
+                  <option>Menos de 4 horas</option><option>4 a 8 horas</option><option>8 a 16 horas</option><option>Prácticamente todo el día</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-clin-muted mb-1">¿Vives con la persona? *</label>
+                <select id="convive" required class="input-field"><option value="">Selecciona</option><option value="true">Sí</option><option value="false">No</option></select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-clin-muted mb-2">¿Quién te ayuda? (marca todo lo que aplique)</label>
+              <div class="flex flex-wrap gap-2">
+                <label class="toggle-chip"><input type="checkbox" name="apoyos" value="Otros familiares" /><span>Otros familiares</span></label>
+                <label class="toggle-chip"><input type="checkbox" name="apoyos" value="Amigos o vecinos" /><span>Amigos o vecinos</span></label>
+                <label class="toggle-chip"><input type="checkbox" name="apoyos" value="Cuidador/a contratado/a" /><span>Cuidador/a contratado/a</span></label>
+                <label class="toggle-chip"><input type="checkbox" name="apoyos" value="Centro de día" /><span>Centro de día</span></label>
+                <label class="toggle-chip"><input type="checkbox" name="apoyos" value="Grupo de apoyo / asociación" /><span>Grupo de apoyo / asociación</span></label>
+                <label class="toggle-chip"><input type="checkbox" name="apoyos" value="Nadie" /><span>Nadie, estoy solo/a</span></label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Paso 4: Zarit abreviada -->
+          <div class="form-step card p-6 sm:p-8 space-y-5" data-step="4">
+            <div class="space-y-1">
+              <h3 class="text-xl font-bold">4. ¿Cuánta carga sientes?</h3>
+              <p class="text-sm text-clin-muted">Basado en la escala de sobrecarga del cuidador de Zarit (versión abreviada de 7 preguntas). Responde pensando en las últimas semanas.</p>
+            </div>
+            <div id="zarit-container" class="space-y-4"></div>
+            <div class="rounded-2xl p-4 bg-clin-soft flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-xs font-bold text-clin-muted uppercase">Tu puntaje (7 a 35)</p>
+                <p id="zarit-score" class="text-3xl font-extrabold text-clin-teal font-display">—</p>
+              </div>
+              <p id="zarit-msg" class="text-sm max-w-md">Responde las 7 preguntas para ver una orientación.</p>
+            </div>
+          </div>
+
+          <!-- Paso 5 -->
+          <div class="form-step card p-6 sm:p-8 space-y-5" data-step="5">
+            <h3 class="text-xl font-bold">5. Señales y situaciones difíciles</h3>
+            <div>
+              <label class="block text-xs font-bold text-clin-muted mb-2">Señales que notas en ti</label>
+              <div class="flex flex-wrap gap-2">
+                <label class="toggle-chip"><input type="checkbox" name="senales_alarma" value="Cansancio físico/mental" /><span>Cansancio físico/mental</span></label>
+                <label class="toggle-chip"><input type="checkbox" name="senales_alarma" value="Problemas de sueño" /><span>Problemas de sueño</span></label>
+                <label class="toggle-chip"><input type="checkbox" name="senales_alarma" value="Irritabilidad" /><span>Irritabilidad</span></label>
+                <label class="toggle-chip"><input type="checkbox" name="senales_alarma" value="Tristeza / llanto" /><span>Tristeza / llanto</span></label>
+                <label class="toggle-chip"><input type="checkbox" name="senales_alarma" value="Aislamiento" /><span>Aislamiento</span></label>
+                <label class="toggle-chip"><input type="checkbox" name="senales_alarma" value="Culpa" /><span>Culpa</span></label>
+                <label class="toggle-chip"><input type="checkbox" name="senales_alarma" value="Descuido de mi salud" /><span>Descuido de mi salud</span></label>
+                <label class="toggle-chip"><input type="checkbox" name="senales_alarma" value="Pensamientos de hacerme daño" /><span>Pensamientos de hacerme daño</span></label>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-clin-muted mb-2">Situaciones difíciles más frecuentes con tu familiar</label>
+              <div class="flex flex-wrap gap-2">
+                <label class="toggle-chip"><input type="checkbox" name="situaciones_frecuentes" value="Agitación / enfado" /><span>Agitación / enfado</span></label>
+                <label class="toggle-chip"><input type="checkbox" name="situaciones_frecuentes" value="Tristeza / apatía" /><span>Tristeza / apatía</span></label>
+                <label class="toggle-chip"><input type="checkbox" name="situaciones_frecuentes" value="Preguntas repetitivas" /><span>Preguntas repetitivas</span></label>
+                <label class="toggle-chip"><input type="checkbox" name="situaciones_frecuentes" value="Rechazo al baño u otras tareas" /><span>Rechazo al baño u otras tareas</span></label>
+                <label class="toggle-chip"><input type="checkbox" name="situaciones_frecuentes" value="Alucinaciones / ideas de robo" /><span>Alucinaciones / ideas de robo</span></label>
+                <label class="toggle-chip"><input type="checkbox" name="situaciones_frecuentes" value="Deambulación / se escapa" /><span>Deambulación / se escapa</span></label>
+                <label class="toggle-chip"><input type="checkbox" name="situaciones_frecuentes" value="Problemas para comer o tragar" /><span>Problemas para comer o tragar</span></label>
+                <label class="toggle-chip"><input type="checkbox" name="situaciones_frecuentes" value="Alteraciones del sueño nocturno" /><span>Alteraciones del sueño nocturno</span></label>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-clin-muted mb-1.5">Cuéntanos una situación difícil reciente: ¿qué pasó antes, qué hizo tu familiar y qué pasó después? *</label>
+              <textarea id="situacion_abc" oninput="updateCharCount('situacion_abc','count-abc')" rows="4" required class="input-field" placeholder="Ej. Ayer a la tarde, cuando le dije que era hora de bañarse, empezó a gritar..."></textarea>
+              <div class="flex justify-between text-[11px] font-semibold text-clin-muted mt-1"><span>Usa el modelo ABC del Apartado 4.</span><span id="count-abc">0 caracteres</span></div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-clin-muted mb-1.5">¿Qué es lo que más necesitas ahora? *</label>
+              <textarea id="necesidad_principal" oninput="updateCharCount('necesidad_principal','count-nec')" rows="3" required class="input-field" placeholder="Ej. Descansar, que mis hermanos ayuden, aprender a manejar sus enojos..."></textarea>
+              <div class="flex justify-end text-[11px] font-semibold text-clin-muted mt-1"><span id="count-nec">0 caracteres</span></div>
+            </div>
+          </div>
+
+          <!-- Paso 6 -->
+          <div class="form-step card p-6 sm:p-8 space-y-4" data-step="6">
+            <h3 class="text-xl font-bold">6. Contacto y envío</h3>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-clin-muted mb-1">¿Te gustaría recibir apoyo de psicología? *</label>
+                <select id="desea_apoyo" required class="input-field">
+                  <option value="">Selecciona</option>
+                  <option>Sí, sesión individual</option><option>Sí, grupo de apoyo para cuidadores</option><option>Solo información por WhatsApp/correo</option><option>Por ahora no</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-clin-muted mb-1">Mejor horario para contactarte</label>
+                <select id="horario_contacto" class="input-field">
+                  <option>Mañana</option><option>Mediodía</option><option>Tarde</option><option>Noche</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-clin-muted mb-1">Comentarios adicionales</label>
+              <textarea id="comentarios" rows="2" class="input-field" placeholder="Opcional..."></textarea>
+            </div>
+            <div class="rounded-xl bg-clin-ambersoft p-4 text-sm"><strong>Importante:</strong> este formulario no se revisa en tiempo real. Si estás en crisis o hay riesgo inmediato, llama a emergencias o acude a urgencias.</div>
+          </div>
+
+          <div class="flex items-center justify-between gap-4">
+            <button type="button" id="btn-prev" onclick="changeStep(-1)" class="btn-soft px-5 py-2.5 rounded-xl text-sm disabled:opacity-40" disabled>← Anterior</button>
+            <div class="flex items-center gap-3">
+              <button type="button" id="btn-next" onclick="changeStep(1)" class="btn-primary px-6 py-2.5 rounded-xl text-sm inline-flex items-center gap-1.5">
+                <span>Siguiente</span><svg class="w-4 h-4"><use href="#icon-arrow" /></svg>
+              </button>
+              <button type="submit" id="btn-submit" class="hidden btn-primary px-6 py-2.5 rounded-xl text-sm inline-flex items-center gap-2">
+                <svg class="w-4 h-4"><use href="#icon-check" /></svg><span>Enviar autovaloración</span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div id="submit-alert" class="hidden card p-5 text-sm space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- PREGUNTAS FRECUENTES -->
+    <section id="faq" class="max-w-4xl mx-auto px-4 sm:px-6 py-16 space-y-6">
+      <div class="space-y-1.5">
+        <span class="chip bg-clin-tealsoft text-clin-tealdark">Dudas frecuentes</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">Preguntas que muchos cuidadores se hacen</h2>
+      </div>
+      <div class="space-y-3">
+        <div class="faq-item card overflow-hidden">
+          <button type="button" onclick="toggleFaq(this)" class="w-full p-5 text-left flex items-center justify-between gap-4 font-bold">
+            <span>¿Es egoísta tomarme tiempo para mí?</span><svg class="faq-chevron w-4 h-4 text-clin-teal transition-transform"><use href="#icon-chevron" /></svg>
+          </button>
+          <div class="faq-content px-5 text-sm text-clin-muted"><p class="pb-5 leading-relaxed">No. El Alzheimer es una enfermedad larga. Si no descansas, tu salud se resiente y el cuidado también. Tomarte un tiempo es una forma responsable de seguir cuidando.</p></div>
+        </div>
+        <div class="faq-item card overflow-hidden">
+          <button type="button" onclick="toggleFaq(this)" class="w-full p-5 text-left flex items-center justify-between gap-4 font-bold">
+            <span>Me siento culpable cuando me enfado con mi familiar. ¿Es normal?</span><svg class="faq-chevron w-4 h-4 text-clin-teal transition-transform"><use href="#icon-chevron" /></svg>
+          </button>
+          <div class="faq-content px-5 text-sm text-clin-muted"><p class="pb-5 leading-relaxed">Sí, es muy frecuente. Sentir enfado no te convierte en mal cuidador. Lo importante es reconocerlo, buscar formas de bajar la tensión y pedir apoyo. El psicólogo puede ayudarte a trabajar la culpa.</p></div>
+        </div>
+        <div class="faq-item card overflow-hidden">
+          <button type="button" onclick="toggleFaq(this)" class="w-full p-5 text-left flex items-center justify-between gap-4 font-bold">
+            <span>¿La autovaloración es un diagnóstico?</span><svg class="faq-chevron w-4 h-4 text-clin-teal transition-transform"><use href="#icon-chevron" /></svg>
+          </button>
+          <div class="faq-content px-5 text-sm text-clin-muted"><p class="pb-5 leading-relaxed">No. Es una orientación basada en una escala muy usada para medir la sobrecarga del cuidador. La valoración completa la hace un profesional en entrevista.</p></div>
+        </div>
+        <div class="faq-item card overflow-hidden">
+          <button type="button" onclick="toggleFaq(this)" class="w-full p-5 text-left flex items-center justify-between gap-4 font-bold">
+            <span>¿Valeria reemplaza a mi psicólogo o médico?</span><svg class="faq-chevron w-4 h-4 text-clin-teal transition-transform"><use href="#icon-chevron" /></svg>
+          </button>
+          <div class="faq-content px-5 text-sm text-clin-muted"><p class="pb-5 leading-relaxed">No. Valeria es una asistente virtual que te orienta con los contenidos de esta guía. No diagnostica ni cambia tratamientos. Para eso está el equipo de la clínica.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═════════ VISTA PRIVADA: PANEL DE PSICOLOGÍA ═════════ -->
+  <section id="view-dashboard" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-10 space-y-6">
+    <div class="card p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-2 text-xs font-bold text-clin-lav">
+          <span id="db-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="db-status-text">Conectando con la base de datos…</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold">Panel de Psicología · Seguimiento de cuidadores</h1>
+        <p class="text-sm text-clin-muted">Autovaloraciones recibidas, nivel de sobrecarga y plan de intervención sugerido.</p>
+      </div>
+      <div class="flex flex-wrap gap-2.5">
+        <button onclick="showPortalView()" class="btn-soft px-4 py-2.5 rounded-xl text-xs sm:text-sm">← Volver a la guía</button>
+        <button onclick="loadRecords()" class="btn-soft px-4 py-2.5 rounded-xl text-xs sm:text-sm inline-flex items-center gap-2"><svg class="w-4 h-4"><use href="#icon-refresh" /></svg><span>Actualizar</span></button>
+        <button onclick="exportCSV()" class="btn-soft px-4 py-2.5 rounded-xl text-xs sm:text-sm inline-flex items-center gap-2"><svg class="w-4 h-4"><use href="#icon-download" /></svg><span>Exportar CSV</span></button>
+        <button id="btn-eval-ai" onclick="evaluateWithGemini()" class="btn-primary !bg-clin-lav px-5 py-2.5 rounded-xl text-xs sm:text-sm inline-flex items-center gap-2"><svg class="w-4 h-4"><use href="#icon-spark" /></svg><span>Analizar con IA</span></button>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="card p-5"><div class="text-xs text-clin-muted font-bold uppercase">Autovaloraciones</div><div id="kpi-total" class="text-3xl font-extrabold mt-1">0</div><div id="kpi-pendientes" class="text-xs text-clin-muted mt-1">0 sin analizar</div></div>
+      <div class="card p-5"><div class="text-xs text-clin-muted font-bold uppercase">Zarit promedio</div><div id="kpi-zarit" class="text-3xl font-extrabold text-clin-teal mt-1">--</div><div id="kpi-zarit-int" class="text-xs text-clin-coral font-bold mt-1">0 con sobrecarga intensa (≥17)</div></div>
+      <div class="card p-5"><div class="text-xs text-clin-muted font-bold uppercase">Prioridad alta (IA)</div><div id="kpi-alta" class="text-3xl font-extrabold text-clin-coral mt-1">0</div><div id="kpi-evaluados" class="text-xs text-clin-muted mt-1">0 analizados</div></div>
+      <div class="card p-5 border-clin-lav/40"><div class="text-xs text-clin-lav font-bold uppercase">Atender primero</div><div id="kpi-urgente" class="text-lg font-extrabold mt-1 truncate">—</div><div id="kpi-urgente-score" class="text-xs font-bold text-clin-coral mt-1"></div></div>
+    </div>
+
+    <div id="ai-executive-summary" class="hidden card p-6 border-clin-lav/40 space-y-2.5">
+      <div class="flex items-center justify-between border-b border-clin-border pb-2.5">
+        <h2 class="text-sm font-bold text-clin-lav uppercase tracking-wide">Informe clínico del grupo de cuidadores</h2>
+        <button onclick="copyExecutiveSummary()" class="text-xs font-bold px-2.5 py-1 rounded-lg btn-soft inline-flex items-center gap-1"><svg class="w-3.5 h-3.5"><use href="#icon-copy" /></svg><span id="copy-dictamen-label">Copiar</span></button>
+      </div>
+      <p id="ai-executive-text" class="text-sm leading-relaxed whitespace-pre-line"></p>
+    </div>
+
+    <div class="card p-4 flex flex-col sm:flex-row gap-3">
+      <div class="relative flex-1">
+        <svg class="w-4 h-4 text-clin-muted absolute left-3.5 top-1/2 -translate-y-1/2"><use href="#icon-search" /></svg>
+        <input type="text" id="search-records" oninput="renderDashboard()" class="input-field pl-10" placeholder="Buscar por nombre, ciudad o parentesco..." />
+      </div>
+      <select id="filter-clasificacion" onchange="renderDashboard()" class="input-field sm:w-56">
+        <option value="ALL">Todas las prioridades</option>
+        <option value="Prioridad Alta">Prioridad Alta</option>
+        <option value="Seguimiento">Seguimiento</option>
+        <option value="Estable">Estable</option>
+        <option value="SIN_EVALUAR">Sin analizar</option>
+      </select>
+    </div>
+
+    <div class="card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-clin-border bg-clin-bg text-xs font-bold text-clin-muted uppercase">
+              <th class="p-4">Cuidador/a</th>
+              <th class="p-4">Persona cuidada</th>
+              <th class="p-4">Zarit</th>
+              <th class="p-4">Índice IA</th>
+              <th class="p-4">Prioridad</th>
+              <th class="p-4 text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="records-tbody" class="divide-y divide-clin-border">
+            <tr><td colspan="6" class="p-6 text-center text-clin-muted">Cargando autovaloraciones...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="record-detail-card" class="hidden card p-6 space-y-5 border-clin-lav/40">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-clin-border pb-4">
+        <div><span class="text-xs font-bold text-clin-lav uppercase">Ficha del cuidador</span><h3 id="detail-name" class="text-xl font-bold mt-0.5"></h3></div>
+        <div class="flex items-center gap-2">
+          <button id="detail-eval-btn" class="btn-primary !bg-clin-lav px-3.5 py-1.5 rounded-lg text-xs">Re-analizar</button>
+          <button onclick="document.getElementById('record-detail-card').classList.add('hidden')" class="btn-soft px-3 py-1.5 rounded-lg text-xs">Cerrar</button>
+        </div>
+      </div>
+      <div id="detail-body" class="grid md:grid-cols-2 gap-5 text-sm"></div>
+    </div>
+    <p class="text-xs text-clin-muted">El análisis por IA es un apoyo para priorizar casos; no reemplaza la entrevista clínica ni el juicio profesional.</p>
+  </section>
+
+  <!-- ═════════ ASISTENTE LIVE2D: VALERIA ═════════ -->
+  <div id="valeria-widget" class="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2 pointer-events-none">
+    <div id="valeria-chat-box" class="hidden pointer-events-auto card p-4 shadow-2xl w-[330px] sm:w-[375px] space-y-3 transition-all duration-300">
+      <div class="flex items-center justify-between border-b border-clin-border pb-2.5 gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+          <div class="truncate">
+            <div class="flex items-center gap-2">
+              <p class="text-sm font-extrabold truncate">Valeria · Acompañamiento</p>
+              <div id="valeria-voice-wave" class="voice-wave flex items-end gap-0.5 h-3.5" aria-hidden="true"><span></span><span></span><span></span></div>
+            </div>
+            <p class="text-[11px] font-semibold text-clin-teal truncate">Asistente virtual para cuidadores · <span class="brand-inline">Clínica Haka</span></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="toggleValeriaVoice()" title="Activar o silenciar voz" class="p-1.5 rounded-lg btn-soft text-clin-teal"><svg id="icon-voice-state" class="w-3.5 h-3.5"><use href="#icon-volume" /></svg></button>
+          <button type="button" onclick="toggleValeriaPanel()" title="Minimizar chat" class="text-xs px-2 py-1 rounded-lg btn-soft">—</button>
+        </div>
+      </div>
+
+      <div id="valeria-messages" class="max-h-48 overflow-y-auto space-y-2.5 pr-1 text-[13px] leading-relaxed">
+        <div class="bg-clin-soft border border-clin-border rounded-xl p-3">
+          ¡Hola! Soy <strong class="text-clin-teal">Valeria</strong>. Estoy aquí para acompañarte si cuidas a un familiar con <strong>Alzheimer</strong>. Puedes contarme cómo te sientes o preguntarme cómo manejar una situación difícil. 💚
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" onclick="askValeriaQuick('Estoy muy cansado/a de cuidar, ¿qué puedo hacer hoy por mí?')" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-clin-tealsoft text-clin-tealdark hover:bg-clin-sage/40 transition">Estoy agotado/a</button>
+        <button type="button" onclick="askValeriaQuick('Mi familiar no quiere bañarse y se enoja, ¿cómo lo manejo?')" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-clin-tealsoft text-clin-tealdark hover:bg-clin-sage/40 transition">No quiere bañarse</button>
+        <button type="button" onclick="askValeriaQuick('Me siento culpable por enojarme con mi mamá que tiene Alzheimer')" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-clin-tealsoft text-clin-tealdark hover:bg-clin-sage/40 transition">Siento culpa</button>
+        <button type="button" onclick="valeriaRepeatWelcome()" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-clin-bg text-clin-muted border border-clin-border transition">Escuchar saludo</button>
+      </div>
+
+      <form onsubmit="handleValeriaChat(event)" class="flex items-center gap-2">
+        <input type="text" id="valeria-input" class="input-field !py-2 !text-sm" placeholder="Escríbele a Valeria..." />
+        <button type="submit" id="valeria-send-btn" class="btn-primary p-2.5 rounded-lg shrink-0" title="Enviar"><svg class="w-3.5 h-3.5"><use href="#icon-send" /></svg></button>
+      </form>
+    </div>
+
+    <div class="pointer-events-auto relative flex items-end justify-end">
+      <div onclick="triggerValeriaTapMotion()" title="Haz clic para interactuar con Valeria" class="cursor-pointer relative w-[200px] h-[230px] flex items-end justify-center max-sm:scale-[0.6] origin-bottom-right">
+        <canvas id="valeria-live2d-canvas" class="w-[200px] h-[230px] drop-shadow-[0_12px_24px_rgba(14,124,123,0.3)]"></canvas>
+        <button type="button" onclick="event.stopPropagation(); toggleValeriaPanel();" class="absolute bottom-2 right-2 px-3 py-1 rounded-full bg-white border border-clin-teal/40 text-[11px] font-extrabold text-clin-teal shadow-lg hover:bg-clin-soft transition">Valeria · Chat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-clin-border bg-white py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-clin-muted">
+      <div class="flex items-center gap-3">
+        <span class="font-display font-bold text-clin-ink text-sm brand-inline">Clínica Haka</span>
+        <span>· Guía “Cuidar sin olvidarte de ti” · Apoyo a cuidadores de personas con Alzheimer</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-5 no-print">
+        <a href="#autocuidado" onclick="showPortalView()" class="hover:text-clin-teal transition">Autocuidado</a>
+        <a href="#cuidado-diario" onclick="showPortalView()" class="hover:text-clin-teal transition">Cuidado diario</a>
+        <a href="#situaciones" onclick="showPortalView()" class="hover:text-clin-teal transition">Situaciones</a>
+        <a href="#roles" onclick="showPortalView()" class="hover:text-clin-teal transition">Roles</a>
+        <button type="button" onclick="window.print()" class="hover:text-clin-teal transition inline-flex items-center gap-1"><svg class="w-3.5 h-3.5"><use href="#icon-printer" /></svg> PDF</button>
+      </div>
+    </div>
+    <p class="print-only max-w-7xl mx-auto px-4 text-xs mt-4">Esta guía es orientativa y no sustituye la atención de profesionales de la salud.</p>
+  </footer>
+
+  <script>
+    // ───────────── CONFIGURACIÓN ─────────────
+    const HAKA_CONFIG = Object.assign({
+      clinicName: "Clínica Haka",
+      unitName: "Unidad de Memoria y Apoyo al Cuidador",
+      condition: "enfermedad de Alzheimer",
+      supabaseUrl: "https://burorropwmyktqjsieie.supabase.co",
+      supabasePublishableKey: "sb_publishable_toU_3jxw_Sb53UvFhcq9Rg_kZu3t2LC",
+      supabaseTable: "valoraciones_cuidadores",
+      geminiApiKey: "AIzaSyDe8gYYF0Fr1tyhmcKMlzRAQCf_oJT9260",
+      geminiModel: "gemini-2.5-flash"
+    }, window.HAKA_DEFAULT_CONFIG || {});
+
+    const DRAFT_STORAGE_KEY = "haka_autovaloracion_borrador_v1";
+    const LOCAL_RECORDS_KEY = "haka_valoraciones_locales_v1";
+    const TASKS_STORAGE_KEY = "haka_reparto_tareas_v1";
+    const PLEASANT_STORAGE_KEY = "haka_actividades_agradables_v1";
+    const ABC_STORAGE_KEY = "haka_registro_abc_v1";
+
+    let supabaseClient = null;
+    let recordsCache = [];
+    let currentStep = 1;
+    const totalSteps = 6;
+
+    // Live2D + audio + chat
+    let live2dModel = null;
+    let isValeriaSpeaking = false;
+    let valeriaVoiceEnabled = true;
+    let valeriaWelcomed = false;
+    let currentMouthVolume = 0;
+    let activeAudioQueue = [];
+    let currentAudioElement = null;
+    let audioCtx = null;
+    let analyserNode = null;
+    let valeriaChatHistory = [];
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+
+    function applyBranding() {
+      document.querySelectorAll(".brand-inline").forEach((el) => { el.textContent = HAKA_CONFIG.clinicName; });
+      const brand = document.getElementById("brand-name");
+      if (brand) brand.textContent = HAKA_CONFIG.clinicName;
+    }
+
+    function initSupabase() {
+      if (window.supabase && HAKA_CONFIG.supabaseUrl && HAKA_CONFIG.supabasePublishableKey) {
+        supabaseClient = window.supabase.createClient(HAKA_CONFIG.supabaseUrl, HAKA_CONFIG.supabasePublishableKey);
+      }
+    }
+
+    // ───────────── EFECTOS VISUALES ─────────────
+    function initVisualEffects() {
+      window.addEventListener("scroll", () => {
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+        const bar = document.getElementById("scroll-progress");
+        if (bar) bar.style.width = `${pct}%`;
+      });
+
+      document.addEventListener("mousemove", (e) => {
+        document.querySelectorAll(".spotlight-card").forEach((card) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
+          card.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
+        });
+      });
+
+      // Burbujas suaves en la portada
+      const canvas = document.getElementById("hero-particles");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let w = (canvas.width = canvas.offsetWidth);
+      let h = (canvas.height = canvas.offsetHeight);
+      window.addEventListener("resize", () => {
+        w = canvas.width = canvas.offsetWidth;
+        h = canvas.height = canvas.offsetHeight;
+      });
+      const colors = ["143,185,168", "14,124,123", "217,103,76"];
+      const bubbles = Array.from({ length: 22 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 26 + 8,
+        vy: -(Math.random() * 0.25 + 0.08),
+        vx: (Math.random() - 0.5) * 0.15,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        a: Math.random() * 0.12 + 0.05
+      }));
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (const b of bubbles) {
+          b.y += b.vy; b.x += b.vx;
+          if (b.y + b.r < 0) { b.y = h + b.r; b.x = Math.random() * w; }
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${b.c}, ${b.a})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // ───────────── PESTAÑAS Y ACORDEONES ─────────────
+    function switchTab(group, key) {
+      document.querySelectorAll(`[data-panel-group="${group}"]`).forEach((panel) => {
+        panel.classList.toggle("hidden", panel.dataset.panel !== key);
+      });
+      document.querySelectorAll(`[data-tab-group="${group}"]`).forEach((btn) => {
+        const active = btn.dataset.tab === key;
+        btn.classList.toggle("tab-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    }
+    function toggleFaq(btn) { btn.parentElement.classList.toggle("open"); }
+    function toggleAcc(btn) { btn.parentElement.classList.toggle("open"); }
+
+    // ───────────── SEÑALES DE ALARMA (SEMÁFORO) ─────────────
+    function initSignals() {
+      const checks = document.querySelectorAll(".signal-check");
+      const update = () => {
+        const n = Array.from(checks).filter((c) => c.checked).length;
+        document.getElementById("signals-count").textContent = `${n} / ${checks.length}`;
+        const g = document.getElementById("sem-green"), a = document.getElementById("sem-amber"), r = document.getElementById("sem-red");
+        [g, a, r].forEach((el) => { el.style.opacity = "0.35"; el.classList.remove("ring-emerald-400", "ring-amber-400", "ring-rose-400"); });
+        const msg = document.getElementById("signals-result");
+        if (n <= 1) {
+          g.style.opacity = "1"; g.classList.add("ring-emerald-400"); g.style.background = "#34D399";
+          msg.innerHTML = n === 0 ? "Marca las señales que reconozcas en ti. Aquí verás una orientación." : "<strong>Vas bien.</strong> Mantén tus rutinas de descanso y tus espacios propios. Revisa esta lista cada semana.";
+        } else if (n <= 3) {
+          a.style.opacity = "1"; a.classList.add("ring-amber-400"); a.style.background = "#FBBF24";
+          msg.innerHTML = "<strong>Atención:</strong> tu cuerpo te está avisando. Prueba la respiración guiada, elige 2 actividades agradables y pide ayuda concreta para alguna tarea esta semana.";
+        } else {
+          r.style.opacity = "1"; r.classList.add("ring-rose-400"); r.style.background = "#FB7185";
+          msg.innerHTML = "<strong>Señales de sobrecarga.</strong> No tienes que poder con todo tú solo/a. Haz la autovaloración completa y pide cita con el equipo de psicología de la clínica.";
+        }
+      };
+      checks.forEach((c) => c.addEventListener("change", update));
+    }
+
+    // ───────────── RESPIRACIÓN GUIADA 4·4·6 ─────────────
+    const BREATH_PHASES = [
+      { label: "Inhala", secs: 4, scale: 1.3 },
+      { label: "Sostén", secs: 4, scale: 1.3 },
+      { label: "Exhala", secs: 6, scale: 0.85 }
+    ];
+    const BREATH_MAX_CYCLES = 6;
+    let breathRunning = false, breathTimer = null, breathPhase = 0, breathCycle = 0, breathRemaining = 0;
+
+    function toggleBreathing() { breathRunning ? stopBreathing("Listo") : startBreathing(); }
+    function startBreathing() {
+      breathRunning = true; breathPhase = 0; breathCycle = 1;
+      document.getElementById("breath-btn").textContent = "Detener";
+      runBreathPhase();
+    }
+    function runBreathPhase() {
+      const phase = BREATH_PHASES[breathPhase];
+      const circle = document.getElementById("breath-circle");
+      circle.style.transitionDuration = `${phase.secs}s`;
+      circle.style.transform = `scale(${phase.scale})`;
+      document.getElementById("breath-label").textContent = phase.label;
+      document.getElementById("breath-cycles").textContent = `Ciclo ${breathCycle} / ${BREATH_MAX_CYCLES}`;
+      breathRemaining = phase.secs;
+      document.getElementById("breath-timer").textContent = breathRemaining;
+      clearInterval(breathTimer);
+      breathTimer = setInterval(() => {
+        breathRemaining -= 1;
+        if (breathRemaining > 0) {
+          document.getElementById("breath-timer").textContent = breathRemaining;
+          return;
+        }
+        clearInterval(breathTimer);
+        breathPhase += 1;
+        if (breathPhase >= BREATH_PHASES.length) {
+          breathPhase = 0; breathCycle += 1;
+          if (breathCycle > BREATH_MAX_CYCLES) { stopBreathing("¡Bien hecho!"); return; }
+        }
+        if (breathRunning) runBreathPhase();
+      }, 1000);
+    }
+    function stopBreathing(label) {
+      breathRunning = false;
+      clearInterval(breathTimer);
+      const circle = document.getElementById("breath-circle");
+      circle.style.transitionDuration = "1.2s";
+      circle.style.transform = "scale(0.85)";
+      document.getElementById("breath-label").textContent = label;
+      document.getElementById("breath-timer").textContent = "";
+      document.getElementById("breath-btn").textContent = "Comenzar";
+    }
+
+    // ───────────── ACTIVIDADES AGRADABLES ─────────────
+    const PLEASANT_ACTIVITIES = [
+      "☕ Un café tranquilo fuera de casa", "🚶 Caminar 20 minutos", "📞 Llamar a una amiga o amigo", "🎵 Escuchar mi música favorita",
+      "📺 Ver una película o serie", "🌱 Cuidar plantas", "🙏 Ir a misa / espacio espiritual", "📖 Leer un rato",
+      "🧶 Manualidades o un hobby", "💆 Ducha larga o autocuidado personal", "👥 Ir a un grupo de apoyo", "😴 Una siesta sin interrupciones"
+    ];
+    function initPleasant() {
+      let selected = [];
+      try { selected = JSON.parse(localStorage.getItem(PLEASANT_STORAGE_KEY)) || []; } catch {}
+      const container = document.getElementById("pleasant-list");
+      container.innerHTML = PLEASANT_ACTIVITIES.map((act, i) => `
+        <label class="toggle-chip"><input type="checkbox" data-pleasant="${i}" ${selected.includes(i) ? "checked" : ""} /><span>${esc(act)}</span></label>
+      `).join("");
+      const update = () => {
+        const chosen = Array.from(container.querySelectorAll("input:checked")).map((el) => Number(el.dataset.pleasant));
+        try { localStorage.setItem(PLEASANT_STORAGE_KEY, JSON.stringify(chosen)); } catch {}
+        const summary = document.getElementById("pleasant-summary");
+        summary.textContent = chosen.length >= 2 ? `${chosen.length} elegidas · ¡agéndalas!` : `${chosen.length} elegidas`;
+      };
+      container.addEventListener("change", update);
+      update();
+    }
+
+    // ───────────── REPARTO DE TAREAS ─────────────
+    const CARE_TASKS = [
+      "Dar la medicación", "Acompañar a citas médicas", "Baño e higiene", "Preparar comidas",
+      "Compras y farmacia", "Acompañar por las tardes", "Trámites y dinero", "Noches / vigilancia",
+      "Mi descanso semanal (quién me reemplaza)", "Paseos y actividades"
+    ];
+    const TASK_OWNERS = ["Sin asignar", "Yo", "Otro familiar", "Amigo / vecino", "Cuidador/a contratado/a", "Centro de día / comunidad"];
+
+    function initTasks() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(TASKS_STORAGE_KEY)) || {}; } catch {}
+      const grid = document.getElementById("tasks-grid");
+      grid.innerHTML = CARE_TASKS.map((task, i) => {
+        const s = saved[i] || {};
+        return `
+          <div class="rounded-xl border border-clin-border p-3 flex flex-col sm:flex-row sm:items-center gap-2 bg-clin-bg/40">
+            <span class="text-sm font-bold flex-1">${esc(task)}</span>
+            <select data-task-owner="${i}" class="input-field !py-1.5 !text-xs sm:!w-40">
+              ${TASK_OWNERS.map((o) => `<option ${s.owner === o ? "selected" : ""}>${esc(o)}</option>`).join("")}
+            </select>
+            <input data-task-name="${i}" value="${esc(s.name || "")}" class="input-field !py-1.5 !text-xs sm:!w-32" placeholder="¿Quién? (nombre)" />
+          </div>`;
+      }).join("");
+      const update = () => {
+        const state = {};
+        let me = 0, others = 0;
+        CARE_TASKS.forEach((_, i) => {
+          const owner = grid.querySelector(`[data-task-owner="${i}"]`).value;
+          const name = grid.querySelector(`[data-task-name="${i}"]`).value;
+          state[i] = { owner, name };
+          if (owner === "Yo") me++; else if (owner !== "Sin asignar") others++;
+        });
+        try { localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(state)); } catch {}
+        const total = CARE_TASKS.length;
+        const mePct = Math.round((me / total) * 100);
+        document.getElementById("tasks-me-pct").textContent = `${mePct}%`;
+        document.getElementById("tasks-bar-me").style.width = `${(me / total) * 100}%`;
+        document.getElementById("tasks-bar-others").style.width = `${(others / total) * 100}%`;
+        const advice = document.getElementById("tasks-advice");
+        if (me + others === 0) advice.innerHTML = "Empieza asignando cada tarea. Ver el reparto por escrito ayuda mucho en las conversaciones familiares.";
+        else if (mePct >= 70) advice.innerHTML = "<strong>Estás asumiendo casi todo.</strong> Elige 2 tareas para pedir ayuda esta semana y asegúrate de que “Mi descanso semanal” tenga a otra persona asignada.";
+        else if (mePct >= 40) advice.innerHTML = "<strong>Reparto mejorable.</strong> Vas bien, pero intenta delegar una tarea más y no olvides tu descanso.";
+        else advice.innerHTML = "<strong>¡Buen reparto!</strong> Compartir el cuidado protege tu salud. Revisa este cuadro cada mes.";
+      };
+      grid.addEventListener("change", update);
+      grid.addEventListener("input", update);
+      update();
+    }
+
+    // ───────────── REGISTRO ABC ─────────────
+    function getAbcValues() {
+      return {
+        a: document.getElementById("abc_a").value.trim(),
+        b: document.getElementById("abc_b").value.trim(),
+        c: document.getElementById("abc_c").value.trim(),
+        plan: document.getElementById("abc_plan").value.trim()
+      };
+    }
+    function loadAbcHistory() {
+      try { return JSON.parse(localStorage.getItem(ABC_STORAGE_KEY)) || []; } catch { return []; }
+    }
+    function renderAbcHistory() {
+      const list = loadAbcHistory();
+      const box = document.getElementById("abc-history");
+      if (!list.length) { box.innerHTML = ""; return; }
+      box.innerHTML = `<p class="text-xs font-bold text-clin-muted uppercase pt-2">Mis últimos registros</p>` + list.slice(0, 5).map((r, i) => `
+        <div class="rounded-xl border border-clin-border p-3 text-xs grid sm:grid-cols-4 gap-2 bg-clin-bg/40">
+          <p><strong class="text-[#9A6A12]">A:</strong> ${esc(r.a)}</p>
+          <p><strong class="text-clin-coral">B:</strong> ${esc(r.b)}</p>
+          <p><strong class="text-clin-teal">C:</strong> ${esc(r.c)}</p>
+          <p class="flex justify-between gap-2"><span><strong>Plan:</strong> ${esc(r.plan || "—")}</span><button type="button" onclick="deleteAbcEntry(${i})" class="text-clin-muted hover:text-clin-coral no-print" title="Borrar">✕</button></p>
+        </div>`).join("");
+    }
+    function saveAbcEntry() {
+      const v = getAbcValues();
+      if (!v.a || !v.b || !v.c) { alert("Completa al menos A, B y C para guardar."); return; }
+      const list = loadAbcHistory();
+      list.unshift({ ...v, fecha: new Date().toISOString() });
+      try { localStorage.setItem(ABC_STORAGE_KEY, JSON.stringify(list.slice(0, 20))); } catch {}
+      ["abc_a", "abc_b", "abc_c", "abc_plan"].forEach((id) => { document.getElementById(id).value = ""; });
+      renderAbcHistory();
+    }
+    function deleteAbcEntry(index) {
+      const list = loadAbcHistory();
+      list.splice(index, 1);
+      try { localStorage.setItem(ABC_STORAGE_KEY, JSON.stringify(list)); } catch {}
+      renderAbcHistory();
+    }
+    function analyzeAbcWithValeria() {
+      const v = getAbcValues();
+      if (!v.a && !v.b && !v.c) { alert("Escribe primero la situación (A, B y C)."); return; }
+      const q = `Analiza mi ficha ABC. A (antes): ${v.a || "no lo sé"}. B (conducta): ${v.b || "no lo sé"}. C (después): ${v.c || "no lo sé"}.${v.plan ? " Había pensado probar: " + v.plan + "." : ""} ¿Qué pudo desencadenarlo y qué puedo cambiar la próxima vez?`;
+      document.getElementById("valeria-chat-box").classList.remove("hidden");
+      askValeriaQuick(q);
+    }
+
+    // ───────────── MOTOR LIVE2D ─────────────
+    async function initValeriaLive2D() {
+      const canvas = document.getElementById("valeria-live2d-canvas");
+      if (!canvas || !window.PIXI || !window.PIXI.live2d) return;
+      try {
+        const app = new PIXI.Application({ view: canvas, width: 200, height: 230, transparent: true, autoStart: true, antialias: true });
+        const modelUrl = "https://cdn.jsdelivr.net/gh/guansss/pixi-live2d-display/test/assets/haru/haru_greeter_t03.model3.json";
+        live2dModel = await PIXI.live2d.Live2DModel.from(modelUrl);
+        app.stage.addChild(live2dModel);
+        live2dModel.scale.set(0.132);
+        live2dModel.anchor.set(0.5, 0.08);
+        live2dModel.x = 100;
+        live2dModel.y = 12;
+
+        window.addEventListener("mousemove", (e) => { if (live2dModel) live2dModel.focus(e.clientX, e.clientY); });
+
+        app.ticker.add(() => {
+          if (!live2dModel || !live2dModel.internalModel) return;
+          const core = live2dModel.internalModel.coreModel;
+          const t = performance.now() / 1000;
+          core.setParameterValueById("ParamBodyAngleX", Math.sin(t * 1.1) * 3.2);
+          core.setParameterValueById("ParamAngleZ", Math.cos(t * 0.9) * 3.0);
+          if (isValeriaSpeaking) {
+            if (analyserNode) {
+              const dataArray = new Uint8Array(analyserNode.frequencyBinCount);
+              analyserNode.getByteFrequencyData(dataArray);
+              let sum = 0;
+              for (let i = 0; i < 24; i++) sum += dataArray[i];
+              currentMouthVolume = Math.min(1, Math.max(0.08, (sum / 24 / 140) * 1.6));
+            } else {
+              currentMouthVolume = Math.abs(Math.sin(t * 14)) * 0.8 + 0.1;
+            }
+            core.setParameterValueById("ParamMouthOpenY", currentMouthVolume);
+          } else {
+            core.setParameterValueById("ParamMouthOpenY", 0);
+          }
+        });
+        setTimeout(() => triggerValeriaTapMotion(), 700);
+      } catch (err) {
+        console.warn("No se pudo inicializar Live2D WebGL:", err);
+      }
+    }
+
+    function triggerValeriaTapMotion() { if (live2dModel) live2dModel.motion("TapBody"); }
+
+    function setSpeakingVisualState(speaking) {
+      isValeriaSpeaking = speaking;
+      const wave = document.getElementById("valeria-voice-wave");
+      if (wave) wave.classList.toggle("speaking", speaking);
+    }
+
+    // ───────────── VOZ (cálida y pausada) ─────────────
+    function stopValeriaAudio() {
+      activeAudioQueue = [];
+      if (currentAudioElement) { currentAudioElement.pause(); currentAudioElement.src = ""; currentAudioElement = null; }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      setSpeakingVisualState(false);
+    }
+
+    function splitTextIntoChunks(text, maxLen = 150) {
+      const clean = text
+        .replace(/\bABC\b/g, "A B C")
+        .replace(/[*#_]/g, "")
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "");
+      const sentences = clean.split(/(?<=[.!?])\s+/);
+      const chunks = [];
+      for (const s of sentences) {
+        if (s.length <= maxLen) {
+          if (s.trim()) chunks.push(s.trim());
+        } else {
+          let buf = "";
+          for (const w of s.split(" ")) {
+            if ((buf + " " + w).length > maxLen) { chunks.push(buf.trim()); buf = w; } else { buf += " " + w; }
+          }
+          if (buf.trim()) chunks.push(buf.trim());
+        }
+      }
+      return chunks;
+    }
+
+    async function playNextAudioChunk() {
+      if (!activeAudioQueue.length || !valeriaVoiceEnabled) { setSpeakingVisualState(false); return; }
+      const chunk = activeAudioQueue.shift();
+      const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=es-MX&q=${encodeURIComponent(chunk)}`;
+      const audio = new Audio();
+      audio.crossOrigin = "anonymous";
+      audio.src = ttsUrl;
+      audio.playbackRate = 1.05; // ritmo pausado y tranquilizador
+      currentAudioElement = audio;
+
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") await audioCtx.resume();
+        const source = audioCtx.createMediaElementSource(audio);
+        analyserNode = audioCtx.createAnalyser();
+        analyserNode.fftSize = 64;
+        source.connect(analyserNode);
+        analyserNode.connect(audioCtx.destination);
+      } catch { analyserNode = null; }
+
+      audio.onplay = () => setSpeakingVisualState(true);
+      audio.onended = () => playNextAudioChunk();
+      audio.onerror = () => { fallbackBrowserSpeech(chunk); playNextAudioChunk(); };
+      audio.play().catch(() => setSpeakingVisualState(false));
+    }
+
+    function fallbackBrowserSpeech(text) {
+      if (!("speechSynthesis" in window)) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "es-ES";
+      u.pitch = 1.1;
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    }
+
+    function speakAsValeria(text) {
+      triggerValeriaTapMotion();
+      stopValeriaAudio();
+      if (!valeriaVoiceEnabled) {
+        setSpeakingVisualState(true);
+        setTimeout(() => setSpeakingVisualState(false), Math.min(4500, text.length * 45));
+        return;
+      }
+      activeAudioQueue = splitTextIntoChunks(text);
+      playNextAudioChunk();
+    }
+
+    function toggleValeriaVoice() {
+      valeriaVoiceEnabled = !valeriaVoiceEnabled;
+      const iconUse = document.querySelector("#icon-voice-state use");
+      if (iconUse) iconUse.setAttribute("href", valeriaVoiceEnabled ? "#icon-volume" : "#icon-mute");
+      if (!valeriaVoiceEnabled) stopValeriaAudio();
+    }
+
+    function toggleValeriaPanel() { document.getElementById("valeria-chat-box").classList.toggle("hidden"); }
+
+    function formatReply(text) {
+      return esc(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>");
+    }
+
+    function appendValeriaMessage(sender, text) {
+      const container = document.getElementById("valeria-messages");
+      const bubble = document.createElement("div");
+      bubble.className = sender === "user"
+        ? "bg-clin-tealsoft border border-clin-teal/20 rounded-xl p-2.5 text-clin-ink ml-6"
+        : "bg-clin-soft border border-clin-border rounded-xl p-3";
+      bubble.innerHTML = sender === "user" ? esc(text) : formatReply(text);
+      container.appendChild(bubble);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function valeriaRepeatWelcome() {
+      const msg = `Hola, bienvenido a la guía de la ${HAKA_CONFIG.clinicName}. Soy Valeria. Si cuidas a un familiar con Alzheimer, estoy aquí para acompañarte. Recuerda: cuidarte también es cuidar.`;
+      speakAsValeria(msg);
+    }
+
+    async function askValeriaQuick(question) {
+      document.getElementById("valeria-input").value = question;
+      await handleValeriaChat(new Event("submit"));
+    }
+
+    function buildValeriaSystemPrompt() {
+      return `Eres Valeria, asistente virtual de acompañamiento de la ${HAKA_CONFIG.clinicName} (${HAKA_CONFIG.unitName}).
+Acompañas a personas cuidadoras (familiares o cuidadores contratados) de alguien con ${HAKA_CONFIG.condition}, usando la guía digital "Cuidar sin olvidarte de ti".
+
+CONTENIDO DE LA GUÍA (úsalo como base de tus respuestas):
+1) Introducción: cuidar cambia la vida cotidiana; cuidarse no es egoísmo, es la base para seguir cuidando.
+2) Autocuidado del cuidador:
+ - Señales de alarma: cansancio que no se va, problemas de sueño, irritabilidad, tristeza, aislamiento, descuido de la propia salud, culpa, sobrecarga. Autovaloración basada en la escala de Zarit abreviada (7 ítems, 7-35 puntos; 17 o más sugiere sobrecarga intensa).
+ - Regulación emocional: respiración 4-4-6 (inhalar 4 s, sostener 4 s, exhalar 6 s), relajación muscular breve, organizar el tiempo con realismo (3 prioridades al día, espacio fijo propio), actividades agradables semanales, evitar el aislamiento, en tensión: parar, respirar, recordar "es la enfermedad", volver con voz suave.
+ - Límites y red de apoyo: decir no con la fórmula Entiendo + No puedo + Propongo; fomentar la autonomía ("hacer con, no hacer por"); pedir ayuda concreta con día y hora; reparto de tareas en reunión familiar; círculos de apoyo: familia, amigos/vecinos, comunidad y profesionales (centro de día, asociaciones de Alzheimer, grupos de apoyo).
+3) Cuidado cotidiano: movilización segura (explicar antes, que colabore, rodillas dobladas y espalda recta, cambios de postura cada 2-3 h); higiene y vestido (rutina, misma hora, preparar todo, cubrir con toalla, instrucciones paso a paso, 2 opciones de ropa, no discutir: esperar y reintentar); alimentación y deglución (sentado erguido, ambiente tranquilo, porciones pequeñas, hidratación, señales de disfagia: tos, voz mojada → consultar al médico); entorno seguro (sin alfombras sueltas, luz nocturna, medicamentos y productos peligrosos guardados, reloj y calendario grandes, rutinas estables, pulsera identificativa).
+4) Situaciones difíciles: análisis ABC (A antecedente, B conducta, C consecuencia); comunicación calmada (a su altura, su nombre, frases cortas, tono suave); anticipación; distracción y redirección; validar la emoción en vez de corregir la realidad. Episodios: agitación, tristeza/apatía, preguntas repetitivas, rechazo a tareas, alucinaciones o ideas de robo, deambulación y atardecer inquieto.
+5) Roles: el cuidador acompaña, observa, aplica pautas, cuida el entorno y se cuida; el psicólogo evalúa bienestar y sobrecarga, hace psicoeducación, entrena regulación emocional, trabaja pensamientos y culpa, asesora en manejo conductual y deriva o coordina con otros profesionales.
+
+CÓMO RESPONDER:
+- Español latino, cálido, cercano, de "tú", sin tecnicismos. Máximo 4 oraciones cortas.
+- Primero valida la emoción de la persona en una frase; luego da 1 o 2 pasos concretos de la guía.
+- Si te comparten una ficha ABC: señala el posible desencadenante (A), qué cambiar antes y cómo responder después, de forma breve.
+- Nunca juzgues ni culpabilices. Normaliza el cansancio, el enojo y la culpa.
+- No diagnosticas, no recomiendas ni ajustas medicamentos o dosis: para eso remite a su médico tratante.
+- Invita, cuando tenga sentido, a hacer la autovaloración de la guía o a pedir cita con el equipo de psicología de la clínica.
+- SEGURIDAD: si la persona expresa deseos de hacerse daño o de morir, miedo a dañar a su familiar, maltrato o una crisis, responde con calma y empatía, recomienda contactar YA al servicio de emergencias de su localidad o acudir a urgencias, y buscar a alguien de confianza que la acompañe. Ante emergencias médicas del familiar (caída con golpe en la cabeza, atragantamiento, fiebre alta, confusión repentina, dificultad para respirar) indica llamar a emergencias.
+- Si la pregunta no tiene que ver con el cuidado, responde breve y amable y vuelve con suavidad al tema del cuidado.`;
+    }
+
+    async function handleValeriaChat(e) {
+      e.preventDefault();
+      const input = document.getElementById("valeria-input");
+      const question = input.value.trim();
+      if (!question) return;
+      input.value = "";
+      appendValeriaMessage("user", question);
+      const sendBtn = document.getElementById("valeria-send-btn");
+      sendBtn.disabled = true;
+
+      valeriaChatHistory.push({ role: "user", parts: [{ text: question }] });
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(HAKA_CONFIG.geminiModel)}:generateContent?key=${encodeURIComponent(HAKA_CONFIG.geminiApiKey)}`;
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: buildValeriaSystemPrompt() }] },
+            contents: valeriaChatHistory.slice(-8),
+            safetySettings: [
+              { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_ONLY_HIGH" },
+              { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_ONLY_HIGH" },
+              { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_ONLY_HIGH" },
+              { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_ONLY_HIGH" }
+            ],
+            generationConfig: { temperature: 0.7, maxOutputTokens: 700 }
+          })
+        });
+        const data = await response.json();
+        if (!response.ok || data.error) throw new Error(data.error?.message || `HTTP ${response.status}`);
+        const reply = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("").trim();
+        if (!reply) throw new Error(`Sin respuesta (${data?.candidates?.[0]?.finishReason || "bloqueado"})`);
+
+        valeriaChatHistory.push({ role: "model", parts: [{ text: reply }] });
+        appendValeriaMessage("valeria", reply);
+        speakAsValeria(reply);
+      } catch (err) {
+        console.error("Error en Valeria Chat:", err);
+        valeriaChatHistory.pop();
+        appendValeriaMessage("valeria", `No pude responder ahora (${err.message}). Verifica la API key de Gemini en config.js.`);
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    window.addEventListener("pointerdown", () => {
+      if (!valeriaWelcomed) { valeriaWelcomed = true; valeriaRepeatWelcome(); }
+    }, { once: true });
+
+    // ───────────── NAVEGACIÓN ─────────────
+    function showPortalView() {
+      document.getElementById("portal-landing").classList.remove("hidden");
+      document.getElementById("view-dashboard").classList.add("hidden");
+      document.getElementById("btn-nav-psico").textContent = "Psicología";
+    }
+    function togglePsicoView() {
+      const dash = document.getElementById("view-dashboard");
+      if (dash.classList.contains("hidden")) {
+        document.getElementById("portal-landing").classList.add("hidden");
+        dash.classList.remove("hidden");
+        document.getElementById("btn-nav-psico").textContent = "Ver guía";
+        loadRecords();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        showPortalView();
+      }
+    }
+
+    // ───────────── FORMULARIO: ZARIT ABREVIADA ─────────────
+    const ZARIT_ITEMS = [
+      "¿Sientes que, por el tiempo que dedicas a tu familiar, ya no tienes suficiente tiempo para ti?",
+      "¿Te sientes tenso/a cuando estás cerca de tu familiar?",
+      "¿Sientes que cuidar afecta negativamente tu relación con amigos u otros familiares?",
+      "¿Te sientes agotado/a cuando tienes que estar junto a tu familiar?",
+      "¿Sientes que tu salud se ha visto afectada por cuidar a tu familiar?",
+      "¿Sientes que has perdido el control de tu vida desde que empezó la enfermedad de tu familiar?",
+      "En general, ¿te sientes muy sobrecargado/a por tener que cuidar de tu familiar?"
+    ];
+    const ZARIT_OPTIONS = ["Nunca", "Rara vez", "A veces", "Bastantes veces", "Casi siempre"];
+
+    function renderZarit() {
+      const box = document.getElementById("zarit-container");
+      box.innerHTML = ZARIT_ITEMS.map((q, i) => `
+        <div class="space-y-2">
+          <p class="text-sm font-bold"><span class="text-clin-teal">${i + 1}.</span> ${esc(q)} *</p>
+          <div class="grid grid-cols-5 gap-1.5" data-zarit-row="${i}">
+            ${ZARIT_OPTIONS.map((opt, v) => `
+              <label class="zarit-opt"><input type="radio" name="zarit_${i}" value="${v + 1}" required /><span>${opt}</span></label>
+            `).join("")}
+          </div>
+        </div>`).join("");
+      box.addEventListener("change", updateZaritScore);
+    }
+
+    function getZaritAnswers() {
+      return ZARIT_ITEMS.map((_, i) => {
+        const el = document.querySelector(`input[name="zarit_${i}"]:checked`);
+        return el ? Number(el.value) : null;
+      });
+    }
+
+    function zaritLevel(total) {
+      if (total == null) return null;
+      if (total >= 17) return { key: "intensa", label: "Sobrecarga intensa", color: "text-clin-coral" };
+      if (total >= 13) return { key: "atencion", label: "Zona de atención", color: "text-clin-amber" };
+      return { key: "baja", label: "Sin sobrecarga intensa", color: "text-clin-teal" };
+    }
+
+    function updateZaritScore() {
+      const answers = getZaritAnswers();
+      const scoreEl = document.getElementById("zarit-score");
+      const msgEl = document.getElementById("zarit-msg");
+      if (answers.some((a) => a === null)) {
+        const done = answers.filter((a) => a !== null).length;
+        scoreEl.textContent = "—";
+        scoreEl.className = "text-3xl font-extrabold text-clin-teal font-display";
+        msgEl.textContent = `Llevas ${done} de 7 respuestas.`;
+        return null;
+      }
+      const total = answers.reduce((a, b) => a + b, 0);
+      const lvl = zaritLevel(total);
+      scoreEl.textContent = total;
+      scoreEl.className = `text-3xl font-extrabold font-display ${lvl.color}`;
+      msgEl.innerHTML = lvl.key === "intensa"
+        ? "<strong>Sobrecarga intensa (17 o más).</strong> Te recomendamos pedir apoyo al equipo de psicología. No es debilidad: es una señal de que necesitas relevo y acompañamiento."
+        : lvl.key === "atencion"
+          ? "<strong>Zona de atención.</strong> Aún no hay sobrecarga intensa, pero conviene reforzar tu autocuidado y repartir tareas."
+          : "<strong>Sin sobrecarga intensa.</strong> Sigue cuidando tus espacios y revisa tus señales de alarma regularmente.";
+      return total;
+    }
+
+    // ───────────── FORMULARIO: PASOS ─────────────
+    function updateStepUI() {
+      document.querySelectorAll(".form-step").forEach((el) => el.classList.toggle("hidden", Number(el.dataset.step) !== currentStep));
+      document.getElementById("progress-label").textContent = `Sección ${currentStep} de ${totalSteps}`;
+      document.getElementById("progress-bar").style.width = `${(currentStep / totalSteps) * 100}%`;
+      document.getElementById("btn-prev").disabled = currentStep === 1;
+      document.querySelectorAll(".step-pill").forEach((pill, index) => {
+        const stepNum = index + 1;
+        if (stepNum === currentStep) pill.className = "step-pill py-1.5 rounded-lg bg-clin-teal text-white";
+        else if (stepNum < currentStep) pill.className = "step-pill py-1.5 rounded-lg bg-clin-tealsoft text-clin-tealdark";
+        else pill.className = "step-pill py-1.5 rounded-lg bg-clin-bg text-clin-muted border border-clin-border";
+      });
+      const isLast = currentStep === totalSteps;
+      document.getElementById("btn-next").classList.toggle("hidden", isLast);
+      document.getElementById("btn-submit").classList.toggle("hidden", !isLast);
+      document.getElementById("step-validation-msg").classList.add("hidden");
+    }
+
+    function validateCurrentStep() {
+      const active = document.querySelector(`.form-step[data-step="${currentStep}"]`);
+      if (!active) return true;
+      let valid = true;
+      active.querySelectorAll("[required]").forEach((field) => {
+        field.classList.remove("input-error");
+        if (field.type === "radio") return; // se valida por grupo
+        if (field.type === "checkbox" && !field.checked) valid = false;
+        else if (field.type !== "checkbox" && !String(field.value).trim()) { valid = false; field.classList.add("input-error"); }
+      });
+      active.querySelectorAll('input[type="email"]').forEach((field) => {
+        field.classList.remove("input-error");
+        if (field.value.trim() && !/^\S+@\S+\.\S+$/.test(field.value.trim())) { valid = false; field.classList.add("input-error"); }
+      });
+      active.querySelectorAll("[data-zarit-row]").forEach((row) => {
+        const answered = row.querySelector("input:checked");
+        row.classList.toggle("ring-2", !answered);
+        row.classList.toggle("ring-clin-coral/40", !answered);
+        row.classList.toggle("rounded-xl", !answered);
+        if (!answered) valid = false;
+      });
+      const msgBox = document.getElementById("step-validation-msg");
+      if (!valid) { msgBox.textContent = "Completa los campos obligatorios (*) antes de avanzar."; msgBox.classList.remove("hidden"); }
+      else msgBox.classList.add("hidden");
+      return valid;
+    }
+
+    function changeStep(delta) {
+      if (delta > 0 && !validateCurrentStep()) return;
+      const next = currentStep + delta;
+      if (next >= 1 && next <= totalSteps) {
+        currentStep = next;
+        updateStepUI();
+        if (currentStep === 4) {
+          const tip = "Ahora vienen siete preguntas sobre cómo te sientes. No hay respuestas buenas ni malas. Responde con sinceridad, es para ayudarte.";
+          appendValeriaMessage("valeria", tip);
+          speakAsValeria(tip);
+        }
+        if (currentStep === 5) {
+          const tip = "Para contar la situación difícil, piensa en tres partes: qué pasó antes, qué hizo tu familiar y qué pasó después.";
+          appendValeriaMessage("valeria", tip);
+          speakAsValeria(tip);
+        }
+      }
+    }
+
+    function goToStep(target) {
+      if (target > currentStep && !validateCurrentStep()) return;
+      if (target >= 1 && target <= totalSteps) { currentStep = target; updateStepUI(); }
+    }
+
+    function updateCharCount(textareaId, counterId) {
+      const len = document.getElementById(textareaId).value.length;
+      document.getElementById(counterId).textContent = `${len} caracteres`;
+    }
+
+    function getCheckedValues(name) {
+      return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map((i) => i.value);
+    }
+
+    const DRAFT_TEXT_IDS = [
+      "nombre_cuidador", "edad_cuidador", "parentesco", "telefono", "email", "ciudad",
+      "iniciales_persona", "edad_persona", "etapa_enfermedad", "tiempo_cuidando", "horas_diarias", "convive",
+      "situacion_abc", "necesidad_principal", "desea_apoyo", "horario_contacto", "comentarios"
+    ];
+    const DRAFT_CHECK_GROUPS = ["apoyos", "senales_alarma", "situaciones_frecuentes"];
+
+    function setupDraftAutosave() {
+      const form = document.getElementById("form-valoracion");
+      const badge = document.getElementById("autosave-badge");
+      try {
+        const saved = JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY));
+        if (saved) {
+          DRAFT_TEXT_IDS.forEach((id) => { if (saved[id] !== undefined && document.getElementById(id)) document.getElementById(id).value = saved[id]; });
+          DRAFT_CHECK_GROUPS.forEach((g) => (saved[g] || []).forEach((val) => {
+            const el = Array.from(document.querySelectorAll(`input[name="${g}"]`)).find((i) => i.value === val);
+            if (el) el.checked = true;
+          }));
+          (saved.zarit || []).forEach((v, i) => {
+            if (v) { const el = document.querySelector(`input[name="zarit_${i}"][value="${v}"]`); if (el) el.checked = true; }
+          });
+          updateCharCount("situacion_abc", "count-abc");
+          updateCharCount("necesidad_principal", "count-nec");
+          updateZaritScore();
+          badge.textContent = "Borrador restaurado";
+        }
+      } catch {}
+
+      const save = () => {
+        const draft = {};
+        DRAFT_TEXT_IDS.forEach((id) => { const el = document.getElementById(id); if (el) draft[id] = el.value; });
+        DRAFT_CHECK_GROUPS.forEach((g) => { draft[g] = getCheckedValues(g); });
+        draft.zarit = getZaritAnswers();
+        try { localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft)); } catch {}
+        badge.textContent = "Borrador guardado";
+      };
+      form.addEventListener("input", save);
+      form.addEventListener("change", save);
+    }
+
+    // ───────────── ALMACENAMIENTO (Supabase + respaldo local) ─────────────
+    function loadLocalRecords() {
+      try { return JSON.parse(localStorage.getItem(LOCAL_RECORDS_KEY)) || []; } catch { return []; }
+    }
+    function saveLocalRecords(list) {
+      try { localStorage.setItem(LOCAL_RECORDS_KEY, JSON.stringify(list)); } catch {}
+    }
+    function newId() {
+      return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `local-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    async function insertRecord(payload) {
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from(HAKA_CONFIG.supabaseTable).insert([payload]);
+        if (!error) return { ok: true, source: "supabase" };
+        console.warn("Supabase no disponible, se guarda localmente:", error.message);
+      }
+      const list = loadLocalRecords();
+      list.unshift({ ...payload, id: newId(), created_at: new Date().toISOString(), _local: true });
+      saveLocalRecords(list);
+      return { ok: true, source: "local" };
+    }
+
+    async function updateRecord(record, fields) {
+      if (record._local) {
+        const list = loadLocalRecords().map((r) => (r.id === record.id ? { ...r, ...fields } : r));
+        saveLocalRecords(list);
+        return;
+      }
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from(HAKA_CONFIG.supabaseTable).update(fields).eq("id", record.id);
+        if (error) console.warn("No se pudo actualizar en Supabase:", error.message);
+      }
+    }
+
+    async function submitValoracion(e) {
+      e.preventDefault();
+      // Verificación global de todas las secciones (por si se saltaron pasos)
+      for (let s = 1; s <= totalSteps; s++) {
+        currentStep = s;
+        if (!validateCurrentStep()) {
+          updateStepUI();
+          validateCurrentStep();
+          return;
+        }
+      }
+      currentStep = totalSteps;
+      const zarit = getZaritAnswers();
+
+      const submitBtn = document.getElementById("btn-submit");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Enviando...";
+
+      const nombre = document.getElementById("nombre_cuidador").value.trim();
+      const zaritTotal = zarit.reduce((a, b) => a + b, 0);
+
+      const payload = {
+        acepta_terminos: document.getElementById("acepta_terminos").checked,
+        nombre_cuidador: nombre,
+        edad_cuidador: Number(document.getElementById("edad_cuidador").value) || null,
+        parentesco: document.getElementById("parentesco").value,
+        telefono: document.getElementById("telefono").value.trim(),
+        email: document.getElementById("email").value.trim() || null,
+        ciudad: document.getElementById("ciudad").value.trim(),
+        iniciales_persona: document.getElementById("iniciales_persona").value.trim(),
+        edad_persona: Number(document.getElementById("edad_persona").value) || null,
+        etapa_enfermedad: document.getElementById("etapa_enfermedad").value,
+        tiempo_cuidando: document.getElementById("tiempo_cuidando").value,
+        horas_diarias: document.getElementById("horas_diarias").value,
+        convive: document.getElementById("convive").value === "true",
+        apoyos: getCheckedValues("apoyos"),
+        zarit_respuestas: zarit,
+        zarit_total: zaritTotal,
+        senales_alarma: getCheckedValues("senales_alarma"),
+        situaciones_frecuentes: getCheckedValues("situaciones_frecuentes"),
+        situacion_abc: document.getElementById("situacion_abc").value.trim(),
+        necesidad_principal: document.getElementById("necesidad_principal").value.trim(),
+        desea_apoyo: document.getElementById("desea_apoyo").value,
+        horario_contacto: document.getElementById("horario_contacto").value,
+        comentarios: document.getElementById("comentarios").value.trim() || null
+      };
+
+      const result = await insertRecord(payload);
+      const alertBox = document.getElementById("submit-alert");
+      alertBox.classList.remove("hidden");
+
+      if (!result.ok) {
+        alertBox.className = "card p-5 text-sm border-clin-coral bg-clin-coralsoft";
+        alertBox.textContent = "No se pudo guardar tu autovaloración. Intenta de nuevo.";
+      } else {
+        localStorage.removeItem(DRAFT_STORAGE_KEY);
+        const lvl = zaritLevel(zaritTotal);
+        const urgent = payload.senales_alarma.includes("Pensamientos de hacerme daño");
+        alertBox.className = "card p-5 text-sm space-y-2 border-clin-teal bg-clin-tealsoft/60";
+        alertBox.innerHTML = `
+          <p class="font-bold text-lg font-display">¡Gracias, ${esc(nombre)}! Recibimos tu autovaloración.</p>
+          <p>Tu puntaje de sobrecarga fue <strong>${zaritTotal}</strong> (${esc(lvl.label)}). El equipo de psicología de la ${esc(HAKA_CONFIG.clinicName)} la revisará y te contactará.</p>
+          ${urgent ? `<p class="p-3 rounded-xl bg-clin-coralsoft text-clin-coral font-bold">Nos dijiste que tienes pensamientos de hacerte daño. Por favor, no esperes nuestra llamada: contacta ahora al servicio de emergencias de tu localidad o acude a urgencias, y busca a alguien de confianza que te acompañe.</p>` : ""}
+          ${result.source === "local" ? `<p class="text-xs text-clin-muted">Modo demostración: se guardó en este navegador (la base de datos no está configurada).</p>` : ""}
+        `;
+        const thanks = urgent
+          ? `Gracias por confiar en nosotros, ${nombre}. Lo que sientes es importante. Por favor, busca ayuda ahora mismo llamando a emergencias o acudiendo a urgencias. No estás solo.`
+          : `Gracias, ${nombre}. Ya recibimos tu autovaloración. Tomarte este momento para ti ya es un acto de autocuidado.`;
+        appendValeriaMessage("valeria", thanks);
+        speakAsValeria(thanks);
+
+        document.getElementById("form-valoracion").reset();
+        updateCharCount("situacion_abc", "count-abc");
+        updateCharCount("necesidad_principal", "count-nec");
+        updateZaritScore();
+        currentStep = 1;
+        updateStepUI();
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<svg class="w-4 h-4"><use href="#icon-check" /></svg><span>Enviar autovaloración</span>';
+    }
+
+    // ───────────── PANEL DE PSICOLOGÍA ─────────────
+    async function loadRecords() {
+      let remote = [];
+      const dot = document.getElementById("db-status-dot");
+      const statusText = document.getElementById("db-status-text");
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient.from(HAKA_CONFIG.supabaseTable).select("*").order("created_at", { ascending: false });
+        if (error) {
+          dot.className = "w-2 h-2 rounded-full bg-amber-500";
+          statusText.textContent = `Base de datos no disponible (${error.message}). Mostrando registros locales.`;
+        } else {
+          remote = data || [];
+          dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+          statusText.textContent = `Base de datos conectada · ${HAKA_CONFIG.clinicName}`;
+        }
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-amber-500";
+        statusText.textContent = "Sin conexión a base de datos. Mostrando registros locales.";
+      }
+      recordsCache = [...remote, ...loadLocalRecords()].sort((a, b) => {
+        const pa = typeof a.ia_puntaje === "number" ? a.ia_puntaje : -1;
+        const pb = typeof b.ia_puntaje === "number" ? b.ia_puntaje : -1;
+        if (pb !== pa) return pb - pa;
+        return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+      });
+      renderDashboard();
+    }
+
+    function priorityBadge(cls) {
+      if (cls === "Prioridad Alta") return "bg-clin-coralsoft text-clin-coral border-clin-coral/40";
+      if (cls === "Seguimiento") return "bg-clin-ambersoft text-[#9A6A12] border-clin-amber/40";
+      if (cls === "Estable") return "bg-clin-tealsoft text-clin-tealdark border-clin-teal/30";
+      return "bg-clin-bg text-clin-muted border-clin-border";
+    }
+
+    function renderDashboard() {
+      const total = recordsCache.length;
+      const evaluated = recordsCache.filter((c) => c.ia_evaluado && typeof c.ia_puntaje === "number");
+      const withZarit = recordsCache.filter((c) => typeof c.zarit_total === "number");
+      const zaritAvg = withZarit.length ? (withZarit.reduce((a, c) => a + c.zarit_total, 0) / withZarit.length).toFixed(1) : null;
+      const intensa = withZarit.filter((c) => c.zarit_total >= 17).length;
+      const alta = evaluated.filter((c) => c.ia_clasificacion === "Prioridad Alta").length;
+      const urgent = [...evaluated].sort((a, b) => b.ia_puntaje - a.ia_puntaje)[0]
+        || [...withZarit].sort((a, b) => b.zarit_total - a.zarit_total)[0];
+
+      document.getElementById("kpi-total").textContent = total;
+      document.getElementById("kpi-pendientes").textContent = `${total - evaluated.length} sin analizar`;
+      document.getElementById("kpi-zarit").textContent = zaritAvg !== null ? `${zaritAvg}/35` : "--";
+      document.getElementById("kpi-zarit-int").textContent = `${intensa} con sobrecarga intensa (≥17)`;
+      document.getElementById("kpi-alta").textContent = alta;
+      document.getElementById("kpi-evaluados").textContent = `${evaluated.length} analizados`;
+      document.getElementById("kpi-urgente").textContent = urgent ? urgent.nombre_cuidador : "—";
+      document.getElementById("kpi-urgente-score").textContent = urgent
+        ? (typeof urgent.ia_puntaje === "number" ? `Índice ${urgent.ia_puntaje}/100 · ${urgent.ia_clasificacion}` : `Zarit ${urgent.zarit_total}/35`)
+        : "";
+
+      const query = (document.getElementById("search-records")?.value || "").toLowerCase().trim();
+      const filterClass = document.getElementById("filter-clasificacion")?.value || "ALL";
+      const filtered = recordsCache.filter((c) => {
+        const matchesSearch = !query || [c.nombre_cuidador, c.ciudad, c.parentesco].some((v) => (v || "").toLowerCase().includes(query));
+        const matchesFilter = filterClass === "ALL" || (filterClass === "SIN_EVALUAR" && !c.ia_evaluado) || c.ia_clasificacion === filterClass;
+        return matchesSearch && matchesFilter;
+      });
+
+      const tbody = document.getElementById("records-tbody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-clin-muted">No hay autovaloraciones que coincidan.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map((c) => {
+        const lvl = zaritLevel(c.zarit_total);
+        return `
+          <tr class="hover:bg-clin-soft/60 transition">
+            <td class="p-4">
+              <div class="font-bold">${esc(c.nombre_cuidador)} ${c._local ? '<span class="text-[10px] font-bold text-clin-amber">(local)</span>' : ""}</div>
+              <div class="text-xs text-clin-muted">${esc(c.parentesco)} · ${esc(c.ciudad)}</div>
+            </td>
+            <td class="p-4">
+              <div>${esc(c.iniciales_persona)} · ${esc(c.edad_persona ?? "")} años</div>
+              <div class="text-xs text-clin-muted">${esc((c.etapa_enfermedad || "").split("(")[0])} · ${esc(c.horas_diarias)}</div>
+            </td>
+            <td class="p-4">
+              <div class="font-extrabold ${lvl ? lvl.color : ""}">${c.zarit_total ?? "—"}<span class="text-xs text-clin-muted font-bold">/35</span></div>
+              <div class="text-[11px] text-clin-muted">${lvl ? esc(lvl.label) : ""}</div>
+            </td>
+            <td class="p-4 font-extrabold text-clin-lav">${typeof c.ia_puntaje === "number" ? `${c.ia_puntaje}/100` : "Pendiente"}</td>
+            <td class="p-4"><span class="text-xs font-bold px-2.5 py-1 rounded-full border ${priorityBadge(c.ia_clasificacion)}">${esc(c.ia_clasificacion || "Sin analizar")}</span></td>
+            <td class="p-4 text-right space-x-2 whitespace-nowrap">
+              <button onclick="evaluateSingleRecord('${esc(c.id)}')" class="text-xs font-bold px-2.5 py-1 rounded-lg btn-soft text-clin-lav">Analizar</button>
+              <button onclick="showRecordDetail('${esc(c.id)}')" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-clin-lavsoft text-clin-lav hover:bg-clin-lav hover:text-white transition">Ver ficha</button>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    function listOrDash(arr) { return Array.isArray(arr) && arr.length ? arr.map(esc).join(", ") : "—"; }
+
+    function showRecordDetail(id) {
+      const c = recordsCache.find((r) => String(r.id) === String(id));
+      if (!c) return;
+      const lvl = zaritLevel(c.zarit_total);
+      document.getElementById("detail-name").textContent = `${c.nombre_cuidador} — cuida a ${c.iniciales_persona} (${c.parentesco})`;
+      document.getElementById("detail-eval-btn").onclick = () => evaluateSingleRecord(c.id);
+      const score = typeof c.ia_puntaje === "number" ? c.ia_puntaje : 0;
+      const zaritRows = (c.zarit_respuestas || []).map((v, i) => `<li class="flex justify-between gap-3"><span>${i + 1}. ${esc(ZARIT_ITEMS[i] || "")}</span><strong>${esc(ZARIT_OPTIONS[(v || 1) - 1] || v)}</strong></li>`).join("");
+
+      document.getElementById("detail-body").innerHTML = `
+        <div class="space-y-3">
+          <div class="bg-clin-bg p-4 rounded-xl border border-clin-border space-y-1.5">
+            <p class="text-xs font-bold text-clin-teal uppercase">Contacto y contexto</p>
+            <p><strong>Edad / Teléfono:</strong> ${esc(c.edad_cuidador ?? "—")} años · ${esc(c.telefono)}</p>
+            <p><strong>Correo / Ciudad:</strong> ${esc(c.email || "—")} · ${esc(c.ciudad)}</p>
+            <p><strong>Persona cuidada:</strong> ${esc(c.iniciales_persona)}, ${esc(c.edad_persona ?? "—")} años · ${esc(c.etapa_enfermedad)}</p>
+            <p><strong>Cuidando:</strong> ${esc(c.tiempo_cuidando)} · ${esc(c.horas_diarias)} · ${c.convive ? "convive" : "no convive"}</p>
+            <p><strong>Apoyos:</strong> ${listOrDash(c.apoyos)}</p>
+            <p><strong>Desea apoyo:</strong> ${esc(c.desea_apoyo || "—")} · horario ${esc(c.horario_contacto || "—")}</p>
+          </div>
+          <div class="bg-clin-bg p-4 rounded-xl border border-clin-border space-y-2">
+            <p class="text-xs font-bold text-clin-teal uppercase">Zarit abreviada · <span class="${lvl ? lvl.color : ""}">${c.zarit_total ?? "—"}/35 ${lvl ? "· " + esc(lvl.label) : ""}</span></p>
+            <ul class="text-xs space-y-1">${zaritRows}</ul>
+          </div>
+          <div class="bg-clin-bg p-4 rounded-xl border border-clin-border space-y-2 text-xs">
+            <p class="text-xs font-bold text-clin-teal uppercase">Señales y situaciones</p>
+            <p><strong>Señales de alarma:</strong> ${listOrDash(c.senales_alarma)}</p>
+            <p><strong>Situaciones frecuentes:</strong> ${listOrDash(c.situaciones_frecuentes)}</p>
+            <p><strong>Situación ABC:</strong> ${esc(c.situacion_abc)}</p>
+            <p><strong>Necesidad principal:</strong> ${esc(c.necesidad_principal)}</p>
+            ${c.comentarios ? `<p><strong>Comentarios:</strong> ${esc(c.comentarios)}</p>` : ""}
+          </div>
+        </div>
+        <div class="bg-clin-lavsoft/50 p-5 rounded-xl border border-clin-lav/30 space-y-3 h-fit">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-clin-lav uppercase">Análisis de apoyo (IA)</span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${priorityBadge(c.ia_clasificacion)}">${esc(c.ia_clasificacion || "Sin analizar")}</span>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1"><span>Índice de prioridad</span><span class="text-clin-lav">${c.ia_puntaje ?? 0} / 100</span></div>
+            <div class="w-full h-2 bg-white rounded-full overflow-hidden"><div class="h-full bg-clin-lav" style="width:${score}%;"></div></div>
+          </div>
+          <p class="text-xs"><strong>Síntesis:</strong> ${esc(c.ia_analisis_resumen || "Pendiente")}</p>
+          <p class="text-xs whitespace-pre-line"><strong>Plan de intervención sugerido:</strong> ${esc(c.ia_plan_intervencion || "—")}</p>
+          <p class="text-xs text-clin-coral"><strong>Alertas:</strong> ${esc(c.ia_alertas || "Sin alertas")}</p>
+        </div>`;
+      document.getElementById("record-detail-card").classList.remove("hidden");
+      document.getElementById("record-detail-card").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function evaluateSingleRecord(id) {
+      const target = recordsCache.find((c) => String(c.id) === String(id));
+      if (target) await evaluateWithGemini([target], false);
+    }
+
+    function toAiCase(c) {
+      // Solo datos necesarios: sin teléfono ni correo
+      return {
+        id: c.id,
+        edad_cuidador: c.edad_cuidador, parentesco: c.parentesco, convive: c.convive,
+        persona_cuidada: { edad: c.edad_persona, etapa: c.etapa_enfermedad },
+        tiempo_cuidando: c.tiempo_cuidando, horas_diarias: c.horas_diarias, apoyos: c.apoyos,
+        zarit_respuestas: c.zarit_respuestas, zarit_total: c.zarit_total,
+        senales_alarma: c.senales_alarma, situaciones_frecuentes: c.situaciones_frecuentes,
+        situacion_abc: c.situacion_abc, necesidad_principal: c.necesidad_principal,
+        desea_apoyo: c.desea_apoyo, comentarios: c.comentarios
+      };
+    }
+
+    async function evaluateWithGemini(subset = null, updateExecutiveSummary = true) {
+      const list = subset || recordsCache;
+      if (!list.length) return;
+      const btn = document.getElementById("btn-eval-ai");
+      btn.disabled = true;
+      btn.textContent = "Analizando...";
+
+      const prompt = `
+Eres un psicólogo clínico senior de la ${HAKA_CONFIG.clinicName} (${HAKA_CONFIG.unitName}), especializado en intervención con cuidadores familiares de personas con ${HAKA_CONFIG.condition}.
+Analiza las autovaloraciones de los siguientes cuidadores para priorizar la atención del equipo de psicología.
+
+Considera:
+- Escala de sobrecarga de Zarit abreviada (7 ítems de 1 a 5; total 7-35; 17 o más sugiere sobrecarga intensa).
+- Señales de alarma (cansancio, sueño, irritabilidad, tristeza, aislamiento, culpa, descuido de la salud, ideas de hacerse daño).
+- Intensidad del cuidado (horas diarias, tiempo cuidando, convivencia, etapa de la enfermedad) y red de apoyo disponible.
+- Situaciones difíciles del familiar y el relato ABC (antecedente, conducta, consecuencia), y la necesidad principal expresada.
+
+Para cada cuidador devuelve:
+- "puntaje": índice de prioridad de 0 a 100 (mayor = requiere atención más urgente).
+- "clasificacion": exactamente "Prioridad Alta", "Seguimiento" o "Estable". Cualquier mención de pensamientos de hacerse daño o riesgo de maltrato implica "Prioridad Alta".
+- "resumen": síntesis clínica breve (2-3 oraciones) del bienestar y la sobrecarga.
+- "plan": plan de intervención sugerido según el rol del psicólogo, en viñetas cortas separadas por saltos de línea: evaluación complementaria, psicoeducación sobre la enfermedad, entrenamiento en regulación emocional, reestructuración de pensamientos y culpa, asesoría en manejo conductual (ABC) con pautas concretas para su caso, fortalecimiento de la red de apoyo/respiro, y derivación o trabajo interdisciplinario (medicina, neurología, psiquiatría, trabajo social) si corresponde.
+- "alertas": riesgos identificados o "Sin alertas".
+
+Además, "informe_general": resumen comparativo del grupo indicando a quién atender primero y por qué, y necesidades comunes (por ejemplo, un grupo psicoeducativo).
+Es un apoyo para la decisión clínica; no sustituye la entrevista. Usa lenguaje profesional en español.
+
+Devuelve ÚNICAMENTE un JSON válido sin bloques markdown:
+{
+  "informe_general": "texto",
+  "evaluaciones": [
+    { "id": "id exacto recibido", "puntaje": 0, "clasificacion": "Prioridad Alta | Seguimiento | Estable", "resumen": "", "plan": "", "alertas": "" }
+  ]
+}
+Cuidadores: ${JSON.stringify(list.map(toAiCase))}
+`;
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(HAKA_CONFIG.geminiModel)}:generateContent?key=${encodeURIComponent(HAKA_CONFIG.geminiApiKey)}`;
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.3 }
+          })
+        });
+        const data = await response.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("");
+        if (!rawText) throw new Error(data?.error?.message || "Respuesta vacía del motor de análisis");
+
+        const parsed = JSON.parse(rawText.replace(/^```(?:json)?\s*|\s*```$/g, ""));
+        if (updateExecutiveSummary && parsed.informe_general) {
+          document.getElementById("ai-executive-text").textContent = parsed.informe_general;
+          document.getElementById("ai-executive-summary").classList.remove("hidden");
+        }
+        const allowed = ["Prioridad Alta", "Seguimiento", "Estable"];
+        for (const item of (parsed.evaluaciones || [])) {
+          const record = recordsCache.find((r) => String(r.id) === String(item.id));
+          if (!record) continue;
+          await updateRecord(record, {
+            ia_evaluado: true,
+            ia_puntaje: Math.max(0, Math.min(100, Math.round(Number(item.puntaje) || 0))),
+            ia_clasificacion: allowed.includes(item.clasificacion) ? item.clasificacion : "Seguimiento",
+            ia_analisis_resumen: item.resumen || "",
+            ia_plan_intervencion: item.plan || "",
+            ia_alertas: item.alertas || ""
+          });
+        }
+        await loadRecords();
+        if (subset && subset.length === 1) showRecordDetail(subset[0].id);
+      } catch (err) {
+        alert("Error en el análisis: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<svg class="w-4 h-4"><use href="#icon-spark" /></svg><span>Analizar con IA</span>';
+      }
+    }
+
+    function copyExecutiveSummary() {
+      const text = document.getElementById("ai-executive-text").textContent;
+      if (!text) return;
+      navigator.clipboard.writeText(text);
+      const label = document.getElementById("copy-dictamen-label");
+      label.textContent = "Copiado";
+      setTimeout(() => { label.textContent = "Copiar"; }, 2000);
+    }
+
+    function exportCSV() {
+      if (!recordsCache.length) return;
+      const headers = Array.from(new Set(recordsCache.flatMap((r) => Object.keys(r))));
+      const cell = (v) => `"${String(Array.isArray(v) ? v.join("; ") : (v ?? "")).replace(/"/g, '""')}"`;
+      const rows = recordsCache.map((row) => headers.map((h) => cell(row[h])).join(","));
+      const csv = "﻿" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "valoraciones_cuidadores.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ───────────── INICIO ─────────────
+    applyBranding();
+    initSupabase();
+    initVisualEffects();
+    initSignals();
+    initPleasant();
+    initTasks();
+    renderAbcHistory();
+    renderZarit();
+    initValeriaLive2D();
+    setupDraftAutosave();
+    updateStepUI();
+  </script>
+</body>
+</html>
